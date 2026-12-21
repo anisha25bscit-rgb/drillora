@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/progress_badge.dart';
 
 class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
@@ -197,6 +198,7 @@ class _TopicCard extends StatelessWidget {
               item.copyWith(isDone: progress[item.id] ?? item.isDone),
         )
         .toList();
+    final String status = getTopicStatus(topic.id, items);
 
     return Card(
       color: AppTheme.surface,
@@ -235,11 +237,6 @@ class _TopicCard extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
-                  const Spacer(),
-                  _Badge(
-                    label: formatProgress(topic.id, items),
-                    color: AppTheme.primary,
-                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -249,6 +246,21 @@ class _TopicCard extends StatelessWidget {
                   color: AppTheme.textSecondary,
                   fontSize: 14,
                 ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  ProgressBadge(status: status),
+                  const Spacer(),
+                  Text(
+                    formatProgress(topic.id, items),
+                    style: const TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

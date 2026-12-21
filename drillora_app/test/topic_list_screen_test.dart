@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:drillora_app/data/sample_topics.dart';
 import 'package:drillora_app/screens/topic_list_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 
@@ -76,5 +77,42 @@ void main() {
     await tester.pump();
     expect(find.text('No drills match your search'), findsOneWidget);
     expect(find.byType(ListView), findsNothing);
+  });
+
+  testWidgets('shows not started, in progress and completed badges', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicListScreen(
+          state: state,
+          topics: sampleTopics.sublist(0, 1),
+        ),
+      ),
+    );
+
+    expect(find.text('Not Started'), findsOneWidget);
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+
+    state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
+    await tester.pump();
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.text('1/5 (20%)'), findsOneWidget);
+
+    state.setAllChecklistItems(
+      0,
+      <String>[
+        'earthquake-01',
+        'earthquake-02',
+        'earthquake-03',
+        'earthquake-04',
+        'earthquake-05',
+      ],
+      isDone: true,
+    );
+    await tester.pump();
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('5/5 (100%)'), findsOneWidget);
   });
 }

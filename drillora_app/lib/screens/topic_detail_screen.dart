@@ -5,7 +5,9 @@ import '../models/checklist_item.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/progress_badge.dart';
 import 'checklist_screen.dart';
 import 'reference_screen.dart';
 
@@ -28,10 +30,16 @@ class TopicDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (BuildContext context, Widget? child) {
+        final Map<String, bool> progress = state.getTopicProgress(topicId);
         final List<ChecklistItem> topicChecklist = checklist
             .where((ChecklistItem item) => item.topicId == topic.id)
+            .map(
+              (ChecklistItem item) =>
+                  item.copyWith(isDone: progress[item.id] ?? item.isDone),
+            )
             .toList();
         final bool hasChecklist = topicChecklist.isNotEmpty;
+        final String status = getTopicStatus(topic.id, topicChecklist);
         return Scaffold(
           appBar: AppBar(
             leading: const BackButton(),
@@ -71,6 +79,21 @@ class TopicDetailScreen extends StatelessWidget {
                           style: const TextStyle(
                             color: AppTheme.textSecondary,
                             fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        ProgressBadge(status: status),
+                        const SizedBox(width: 10),
+                        Text(
+                          formatProgress(topic.id, topicChecklist),
+                          style: const TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],

@@ -102,4 +102,42 @@ void main() {
     );
     expect(find.text('Examples'), findsNothing);
   });
+
+  testWidgets('shows progress status and percentage', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicDetailScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: state,
+        ),
+      ),
+    );
+
+    expect(find.text('Not Started'), findsOneWidget);
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+
+    state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
+    await tester.pump();
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.text('1/5 (20%)'), findsOneWidget);
+
+    state.setAllChecklistItems(
+      0,
+      <String>[
+        'earthquake-01',
+        'earthquake-02',
+        'earthquake-03',
+        'earthquake-04',
+        'earthquake-05',
+      ],
+      isDone: true,
+    );
+    await tester.pump();
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('5/5 (100%)'), findsOneWidget);
+  });
 }
