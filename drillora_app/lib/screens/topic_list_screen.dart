@@ -25,23 +25,28 @@ class TopicListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Drill Topics')),
-      body: ListenableBuilder(
-        listenable: state,
-        builder: (BuildContext context, Widget? child) {
-          return ListView.builder(
-            itemCount: topics.length,
-            itemBuilder: (BuildContext context, int index) {
-              return _TopicCard(
-                topic: topics[index],
-                topicId: index,
-                checklist: checklist,
-                state: state,
-                onTap: onTopicTap,
-              );
-            },
-          );
-        },
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Drill Topics'),
+      ),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: state,
+          builder: (BuildContext context, Widget? child) {
+            return ListView.builder(
+              itemCount: topics.length,
+              itemBuilder: (BuildContext context, int index) {
+                return _TopicCard(
+                  topic: topics[index],
+                  topicId: index,
+                  checklist: checklist,
+                  state: state,
+                  onTap: onTopicTap,
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

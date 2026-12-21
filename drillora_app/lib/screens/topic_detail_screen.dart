@@ -26,6 +26,7 @@ class TopicDetailScreen extends StatelessWidget {
         final bool bookmarked = state.isBookmarked(topicId);
         return Scaffold(
           appBar: AppBar(
+            leading: const BackButton(),
             title: Text(topic.title),
             actions: <Widget>[
               IconButton(
@@ -33,89 +34,92 @@ class TopicDetailScreen extends StatelessWidget {
                 onPressed: () => state.toggleBookmark(topicId),
                 icon: Icon(
                   bookmarked ? Icons.star : Icons.star_border,
-                  color:
-                      bookmarked ? AppTheme.warning : AppTheme.textPrimary,
+                  color: bookmarked ? AppTheme.warning : AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    topic.title,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: <Widget>[
-                      _Badge(label: topic.phase, color: _phaseColor(topic.phase)),
-                      const SizedBox(width: 10),
-                      Text(
-                        topic.category,
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    topic.summary,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 17,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    topic.explanation,
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 15,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _Section(title: 'Examples', items: topic.examples),
-                  const SizedBox(height: 24),
-                  _Section(title: 'Key Points', items: topic.keyPoints),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: onOpenChecklist ?? () {},
-                      icon: const Icon(
-                        Icons.checklist,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      topic.title,
+                      style: const TextStyle(
                         color: AppTheme.textPrimary,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
                       ),
-                      label: const Text(
-                        'Open Drill Checklist',
-                        style: TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 16,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        _Badge(
+                            label: topic.phase,
+                            color: _phaseColor(topic.phase)),
+                        const SizedBox(width: 10),
+                        Text(
+                          topic.category,
+                          style: const TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 14,
+                          ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      topic.summary,
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 17,
+                        height: 1.4,
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: AppTheme.textPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      topic.explanation,
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 15,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _Section(title: 'Examples', items: topic.examples),
+                    const SizedBox(height: 24),
+                    _Section(title: 'Key Points', items: topic.keyPoints),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: onOpenChecklist ?? () {},
+                        icon: const Icon(
+                          Icons.checklist,
+                          color: AppTheme.textPrimary,
+                        ),
+                        label: const Text(
+                          'Open Drill Checklist',
+                          style: TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primary,
+                          foregroundColor: AppTheme.textPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
