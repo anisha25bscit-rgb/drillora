@@ -5,6 +5,7 @@ import '../models/checklist_item.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 import 'checklist_screen.dart';
 import 'reference_screen.dart';
 
@@ -27,7 +28,6 @@ class TopicDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (BuildContext context, Widget? child) {
-        final bool bookmarked = state.isBookmarked(topicId);
         final List<ChecklistItem> topicChecklist = checklist
             .where((ChecklistItem item) => item.topicId == topic.id)
             .toList();
@@ -37,13 +37,10 @@ class TopicDetailScreen extends StatelessWidget {
             leading: const BackButton(),
             title: Text(topic.title),
             actions: <Widget>[
-              IconButton(
-                tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark',
-                onPressed: () => state.toggleBookmark(topicId),
-                icon: Icon(
-                  bookmarked ? Icons.star : Icons.star_border,
-                  color: bookmarked ? AppTheme.warning : AppTheme.textPrimary,
-                ),
+              BookmarkButton(
+                state: state,
+                topicId: topicId,
+                unbookmarkedColor: AppTheme.textPrimary,
               ),
             ],
           ),
