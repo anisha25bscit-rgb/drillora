@@ -12,7 +12,12 @@ void main() {
   ) async {
     final AppState state = AppState();
     await tester.pumpWidget(
-      MaterialApp(home: TopicListScreen(state: state)),
+      MaterialApp(
+        home: TopicListScreen(
+          state: state,
+          topics: sampleTopics.sublist(0, 1),
+        ),
+      ),
     );
 
     expect(find.byIcon(Icons.star), findsNothing);

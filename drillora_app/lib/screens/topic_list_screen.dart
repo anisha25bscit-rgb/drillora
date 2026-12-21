@@ -10,6 +10,12 @@ import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/progress_badge.dart';
 
+const List<String> _sectionOrder = <String>[
+  'In Progress',
+  'Not Started',
+  'Completed',
+];
+
 class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
     super.key,
@@ -55,6 +61,37 @@ class _TopicListScreenState extends State<TopicListScreen> {
         topic.phase,
       ].any((String value) => value.toLowerCase().contains(query));
     }).toList();
+  }
+
+  List<ChecklistItem> _itemsFor(DrillTopic topic, int topicId) {
+    final Map<String, bool> progress = widget.state.getTopicProgress(topicId);
+    return widget.checklist
+        .where((ChecklistItem item) => item.topicId == topic.id)
+        .map(
+          (ChecklistItem item) =>
+              item.copyWith(isDone: progress[item.id] ?? item.isDone),
+        )
+        .toList();
+  }
+
+  Map<String, List<_TopicEntry>> _groupTopics(List<DrillTopic> topics) {
+    final Map<String, List<_TopicEntry>> groups = <String, List<_TopicEntry>>{
+      for (final String status in _sectionOrder) status: <_TopicEntry>[],
+    };
+    for (final DrillTopic topic in topics) {
+      final int topicId = widget.topics.indexOf(topic);
+      final String status = getTopicStatus(topic.id, _itemsFor(topic, topicId));
+      groups
+          .putIfAbsent(status, () => <_TopicEntry>[])
+          .add(_TopicEntry(topic: topic, topicId: topicId));
+    }
+    for (final List<_TopicEntry> entries in groups.values) {
+      entries.sort(
+        (_TopicEntry a, _TopicEntry b) =>
+            a.topic.title.toLowerCase().compareTo(b.topic.title.toLowerCase()),
+      );
+    }
+    return groups;
   }
 
   @override
@@ -150,24 +187,98 @@ class _TopicListScreenState extends State<TopicListScreen> {
                       ),
                     );
                   }
-                  return ListView.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final DrillTopic topic = filtered[index];
-                      return _TopicCard(
-                        topic: topic,
-                        topicId: widget.topics.indexOf(topic),
-                        checklist: widget.checklist,
-                        state: widget.state,
-                        onTap: widget.onTopicTap,
+                  final Map<String, List<_TopicEntry>> groups =
+                      _groupTopics(filtered);
+                  final List<Widget> children = <Widget>[];
+                  for (final String status in _sectionOrder) {
+                    final List<_TopicEntry> entries = groups[status]!;
+                    if (entries.isEmpty) {
+                      continue;
+                    }
+                    children.add(
+                      _SectionHeader(status: status, count: entries.length),
+                    );
+                    for (final _TopicEntry entry in entries) {
+                      children.add(
+                        _TopicCard(
+                          topic: entry.topic,
+                          topicId: entry.topicId,
+                          checklist: widget.checklist,
+                          state: widget.state,
+                          onTap: widget.onTopicTap,
+                        ),
                       );
-                    },
+                    }
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    children: children,
                   );
                 },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TopicEntry {
+  const _TopicEntry({required this.topic, required this.topicId});
+
+  final DrillTopic topic;
+  final int topicId;
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.status, required this.count});
+
+  final String status;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = ProgressBadge.colorFor(status);
+    return Padding(
+      key: ValueKey<String>('section-header-$status'),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.all(Radius.circular(2)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            status,
+            style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.18),
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

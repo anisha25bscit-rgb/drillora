@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:drillora_app/data/sample_topics.dart';
+import 'package:drillora_app/models/drill_topic.dart';
 import 'package:drillora_app/screens/topic_list_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 
@@ -24,7 +25,12 @@ void main() {
   testWidgets('bookmark star toggles state', (WidgetTester tester) async {
     final AppState state = AppState();
     await tester.pumpWidget(
-      MaterialApp(home: TopicListScreen(state: state)),
+      MaterialApp(
+        home: TopicListScreen(
+          state: state,
+          topics: sampleTopics.sublist(0, 1),
+        ),
+      ),
     );
 
     expect(state.isBookmarked(0), false);
@@ -92,12 +98,20 @@ void main() {
       ),
     );
 
-    expect(find.text('Not Started'), findsOneWidget);
+    expect(find.text('Not Started'), findsNWidgets(2));
     expect(find.text('0/5 (0%)'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('section-header-Not Started')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('section-header-In Progress')),
+      findsNothing,
+    );
 
     state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
     await tester.pump();
-    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.text('In Progress'), findsNWidgets(2));
     expect(find.text('1/5 (20%)'), findsOneWidget);
 
     state.setAllChecklistItems(
@@ -112,7 +126,75 @@ void main() {
       isDone: true,
     );
     await tester.pump();
-    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Completed'), findsNWidgets(2));
     expect(find.text('5/5 (100%)'), findsOneWidget);
+  });
+
+  testWidgets('groups topics into sorted sections with counts', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final AppState state = AppState();
+    state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
+    state.setAllChecklistItems(
+      1,
+      <String>['fire-01', 'fire-02', 'fire-03', 'fire-04', 'fire-05'],
+      isDone: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicListScreen(
+          state: state,
+          topics: <DrillTopic>[
+            sampleTopics[0],
+            sampleTopics[1],
+            sampleTopics[2],
+            sampleTopics[3],
+          ],
+        ),
+      ),
+    );
+
+    final Finder inProgressHeader = find.byKey(
+      const ValueKey<String>('section-header-In Progress'),
+    );
+    final Finder notStartedHeader = find.byKey(
+      const ValueKey<String>('section-header-Not Started'),
+    );
+    final Finder completedHeader = find.byKey(
+      const ValueKey<String>('section-header-Completed'),
+    );
+
+    expect(inProgressHeader, findsOneWidget);
+    expect(notStartedHeader, findsOneWidget);
+    expect(completedHeader, findsOneWidget);
+    expect(
+      find.descendant(of: inProgressHeader, matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: notStartedHeader, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: completedHeader, matching: find.text('1')),
+      findsOneWidget,
+    );
+
+    expect(
+      tester.getTopLeft(inProgressHeader).dy,
+      lessThan(tester.getTopLeft(notStartedHeader).dy),
+    );
+    expect(
+      tester.getTopLeft(notStartedHeader).dy,
+      lessThan(tester.getTopLeft(completedHeader).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Cyclone')).dy,
+      lessThan(tester.getTopLeft(find.text('Flood')).dy),
+    );
   });
 }
