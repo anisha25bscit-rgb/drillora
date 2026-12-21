@@ -31,4 +31,50 @@ void main() {
     await tester.pump();
     expect(state.isBookmarked(0), true);
   });
+
+  testWidgets('searches by title, summary and phase', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    await tester.enterText(find.byType(TextField), 'flood');
+    await tester.pump();
+    expect(find.text('Flood'), findsOneWidget);
+    expect(find.text('Earthquake'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'After');
+    await tester.pump();
+    expect(find.text('Flood'), findsOneWidget);
+    expect(find.text('Fire'), findsNothing);
+  });
+
+  testWidgets('filters by category chip', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Fire Safety'));
+    await tester.pump();
+    expect(find.text('Fire'), findsOneWidget);
+    expect(find.text('Earthquake'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.pump();
+    expect(find.text('Earthquake'), findsOneWidget);
+  });
+
+  testWidgets('shows empty message when nothing matches', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.pump();
+    expect(find.text('No drills match your search'), findsOneWidget);
+    expect(find.byType(ListView), findsNothing);
+  });
 }

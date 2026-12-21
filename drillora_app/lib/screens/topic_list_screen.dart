@@ -8,7 +8,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 
-class TopicListScreen extends StatelessWidget {
+class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
     super.key,
     required this.state,
@@ -23,29 +23,148 @@ class TopicListScreen extends StatelessWidget {
   final void Function(DrillTopic topic)? onTopicTap;
 
   @override
+  State<TopicListScreen> createState() => _TopicListScreenState();
+}
+
+class _TopicListScreenState extends State<TopicListScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<DrillTopic> get _filteredTopics {
+    final String query = _query.trim().toLowerCase();
+    return widget.topics.where((DrillTopic topic) {
+      if (_selectedCategory != null && topic.category != _selectedCategory) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
+      return <String>[
+        topic.title,
+        topic.summary,
+        topic.category,
+        topic.phase,
+      ].any((String value) => value.toLowerCase().contains(query));
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final List<String> categories = widget.topics
+        .map((DrillTopic topic) => topic.category)
+        .toSet()
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
         leading: const BackButton(),
         title: const Text('Drill Topics'),
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: state,
-          builder: (BuildContext context, Widget? child) {
-            return ListView.builder(
-              itemCount: topics.length,
-              itemBuilder: (BuildContext context, int index) {
-                return _TopicCard(
-                  topic: topics[index],
-                  topicId: index,
-                  checklist: checklist,
-                  state: state,
-                  onTap: onTopicTap,
-                );
-              },
-            );
-          },
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (String value) => setState(() => _query = value),
+                decoration: const InputDecoration(
+                  hintText: 'Search drills',
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: AppTheme.textSecondary,
+                  ),
+                  filled: true,
+                  fillColor: AppTheme.surface,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: <Widget>[
+                  FilterChip(
+                    label: const Text('All'),
+                    selected: _selectedCategory == null,
+                    showCheckmark: false,
+                    selectedColor: AppTheme.primary,
+                    backgroundColor: AppTheme.surface,
+                    labelStyle: const TextStyle(color: AppTheme.textPrimary),
+                    onSelected: (bool selected) => setState(
+                      () => _selectedCategory = null,
+                    ),
+                  ),
+                  for (final String category in categories)
+                    FilterChip(
+                      label: Text(category),
+                      selected: _selectedCategory == category,
+                      showCheckmark: false,
+                      selectedColor: AppTheme.primary,
+                      backgroundColor: AppTheme.surface,
+                      labelStyle: const TextStyle(
+                        color: AppTheme.textPrimary,
+                      ),
+                      onSelected: (bool selected) => setState(
+                        () => _selectedCategory = selected ? category : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: widget.state,
+                builder: (BuildContext context, Widget? child) {
+                  final List<DrillTopic> filtered = _filteredTopics;
+                  if (filtered.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'No drills match your search',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    itemCount: filtered.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final DrillTopic topic = filtered[index];
+                      return _TopicCard(
+                        topic: topic,
+                        topicId: widget.topics.indexOf(topic),
+                        checklist: widget.checklist,
+                        state: widget.state,
+                        onTap: widget.onTopicTap,
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
