@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/sample_topics.dart';
 import 'models/drill_topic.dart';
-import 'screens/checklist_screen.dart';
 import 'screens/topic_detail_screen.dart';
 import 'screens/topic_list_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -52,19 +51,6 @@ class DrilloraApp extends StatelessWidget {
     navigatorKey.currentState!.push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => TopicDetailScreen(
-          topic: topic,
-          topicId: topicId,
-          state: state,
-          onOpenChecklist: () => _openChecklist(topic, topicId),
-        ),
-      ),
-    );
-  }
-
-  void _openChecklist(DrillTopic topic, int topicId) {
-    navigatorKey.currentState!.push<void>(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => ChecklistScreen(
           topic: topic,
           topicId: topicId,
           state: state,

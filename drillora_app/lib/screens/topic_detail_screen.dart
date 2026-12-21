@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/sample_checklists.dart';
+import '../models/checklist_item.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'checklist_screen.dart';
 
 class TopicDetailScreen extends StatelessWidget {
   const TopicDetailScreen({
@@ -10,13 +13,13 @@ class TopicDetailScreen extends StatelessWidget {
     required this.topic,
     required this.topicId,
     required this.state,
-    this.onOpenChecklist,
+    this.checklist = sampleChecklists,
   });
 
   final DrillTopic topic;
   final int topicId;
   final AppState state;
-  final VoidCallback? onOpenChecklist;
+  final List<ChecklistItem> checklist;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +27,10 @@ class TopicDetailScreen extends StatelessWidget {
       listenable: state,
       builder: (BuildContext context, Widget? child) {
         final bool bookmarked = state.isBookmarked(topicId);
+        final List<ChecklistItem> topicChecklist = checklist
+            .where((ChecklistItem item) => item.topicId == topic.id)
+            .toList();
+        final bool hasChecklist = topicChecklist.isNotEmpty;
         return Scaffold(
           appBar: AppBar(
             leading: const BackButton(),
@@ -96,21 +103,31 @@ class TopicDetailScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: onOpenChecklist ?? () {},
-                        icon: const Icon(
+                        onPressed: hasChecklist
+                            ? () => _openChecklist(context, topicChecklist)
+                            : null,
+                        icon: Icon(
                           Icons.checklist,
-                          color: AppTheme.textPrimary,
+                          color: hasChecklist
+                              ? AppTheme.textPrimary
+                              : AppTheme.textSecondary,
                         ),
-                        label: const Text(
-                          'Open Drill Checklist',
+                        label: Text(
+                          hasChecklist
+                              ? 'Open Drill Checklist'
+                              : 'Checklist coming soon',
                           style: TextStyle(
-                            color: AppTheme.textPrimary,
+                            color: hasChecklist
+                                ? AppTheme.textPrimary
+                                : AppTheme.textSecondary,
                             fontSize: 16,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primary,
                           foregroundColor: AppTheme.textPrimary,
+                          disabledBackgroundColor: AppTheme.surfaceAlt,
+                          disabledForegroundColor: AppTheme.textSecondary,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -125,6 +142,22 @@ class TopicDetailScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  void _openChecklist(
+    BuildContext context,
+    List<ChecklistItem> topicChecklist,
+  ) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ChecklistScreen(
+          topic: topic,
+          topicId: topicId,
+          state: state,
+          checklist: topicChecklist,
+        ),
+      ),
     );
   }
 
