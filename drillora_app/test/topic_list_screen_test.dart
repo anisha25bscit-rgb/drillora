@@ -356,4 +356,27 @@ void main() {
     expect(find.text('Cyclone'), findsOneWidget);
     expect(find.text('Earthquake'), findsOneWidget);
   });
+
+  testWidgets('long titles do not overflow topic cards', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final DrillTopic topic = sampleTopics.first.copyWith(
+      title: 'ExtremelyLongTitleWithoutAnySpacesAtAll' * 8,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicListScreen(
+          state: AppState(),
+          topics: <DrillTopic>[topic],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(topic.title), findsOneWidget);
+  });
 }

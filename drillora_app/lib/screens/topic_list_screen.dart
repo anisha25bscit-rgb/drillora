@@ -583,6 +583,8 @@ class _TopicCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       topic.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.textPrimary,
                         fontSize: 18,
@@ -598,11 +600,15 @@ class _TopicCard extends StatelessWidget {
                 children: <Widget>[
                   _Badge(label: topic.phase, color: _phaseColor(topic.phase)),
                   const SizedBox(width: 8),
-                  Text(
-                    topic.category,
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 13,
+                  Expanded(
+                    child: Text(
+                      topic.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -619,13 +625,18 @@ class _TopicCard extends StatelessWidget {
               Row(
                 children: <Widget>[
                   ProgressBadge(status: status),
-                  const Spacer(),
-                  Text(
-                    formatProgress(topic.id, items),
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      formatProgress(topic.id, items),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

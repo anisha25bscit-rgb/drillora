@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/sample_checklists.dart';
@@ -58,7 +59,11 @@ class ChecklistScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: const BackButton(),
-            title: Text(topic.title),
+            title: Text(
+              topic.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           body: SafeArea(
             child: Column(
@@ -121,6 +126,7 @@ class ChecklistScreen extends StatelessWidget {
           _PhaseHeader(phase: phase, count: grouped[phase]!.length),
           for (final ChecklistItem item in grouped[phase]!)
             _ChecklistTile(
+              key: ValueKey<String>(item.id),
               item: item,
               onChanged: () => state.toggleChecklistItem(topicId, item.id),
             ),
@@ -275,14 +281,38 @@ class _PhaseHeader extends StatelessWidget {
   }
 }
 
-class _ChecklistTile extends StatelessWidget {
-  const _ChecklistTile({required this.item, required this.onChanged});
+class _ChecklistTile extends StatefulWidget {
+  const _ChecklistTile({
+    super.key,
+    required this.item,
+    required this.onChanged,
+  });
 
   final ChecklistItem item;
   final VoidCallback onChanged;
 
   @override
+  State<_ChecklistTile> createState() => _ChecklistTileState();
+}
+
+class _ChecklistTileState extends State<_ChecklistTile> {
+  static const Duration _tapCooldown = Duration(milliseconds: 200);
+
+  Duration? _lastToggleAt;
+
+  void _handleTap() {
+    final Duration now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    final Duration? lastToggleAt = _lastToggleAt;
+    if (lastToggleAt != null && now - lastToggleAt < _tapCooldown) {
+      return;
+    }
+    _lastToggleAt = now;
+    widget.onChanged();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ChecklistItem item = widget.item;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -300,7 +330,7 @@ class _ChecklistTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onChanged,
+          onTap: _handleTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Row(

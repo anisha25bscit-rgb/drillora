@@ -43,7 +43,11 @@ class TopicDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: const BackButton(),
-            title: Text(topic.title),
+            title: Text(
+              topic.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             actions: <Widget>[
               BookmarkButton(
                 state: state,
@@ -71,14 +75,19 @@ class TopicDetailScreen extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         _Badge(
-                            label: topic.phase,
-                            color: _phaseColor(topic.phase)),
+                          label: topic.phase,
+                          color: _phaseColor(topic.phase),
+                        ),
                         const SizedBox(width: 10),
-                        Text(
-                          topic.category,
-                          style: const TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 14,
+                        Expanded(
+                          child: Text(
+                            topic.category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                       ],
@@ -88,12 +97,16 @@ class TopicDetailScreen extends StatelessWidget {
                       children: <Widget>[
                         ProgressBadge(status: status),
                         const SizedBox(width: 10),
-                        Text(
-                          formatProgress(topic.id, topicChecklist),
-                          style: const TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            formatProgress(topic.id, topicChecklist),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -124,9 +137,8 @@ class TopicDetailScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: hasChecklist
-                            ? () => _openChecklist(context, topicChecklist)
-                            : null,
+                        onPressed:
+                            hasChecklist ? () => _openChecklist(context) : null,
                         icon: Icon(
                           Icons.checklist,
                           color: hasChecklist
@@ -183,17 +195,14 @@ class TopicDetailScreen extends StatelessWidget {
     );
   }
 
-  void _openChecklist(
-    BuildContext context,
-    List<ChecklistItem> topicChecklist,
-  ) {
+  void _openChecklist(BuildContext context) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => ChecklistScreen(
           topic: topic,
           topicId: topicId,
           state: state,
-          checklist: topicChecklist,
+          checklist: checklist,
         ),
       ),
     );

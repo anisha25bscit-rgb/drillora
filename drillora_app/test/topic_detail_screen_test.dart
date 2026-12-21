@@ -140,4 +140,83 @@ void main() {
     expect(find.text('Completed'), findsOneWidget);
     expect(find.text('5/5 (100%)'), findsOneWidget);
   });
+
+  testWidgets('long title and category do not overflow detail layout', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final topic = sampleTopics.first.copyWith(
+      title: 'ExtremelyLongTitleWithoutAnySpacesAtAll' * 8,
+      category: 'ExtremelyLongCategoryLabelWithoutSpaces' * 4,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicDetailScreen(
+          topic: topic,
+          topicId: 0,
+          state: AppState(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(topic.title), findsNWidgets(2));
+  });
+
+  testWidgets('reset state stays cleared after leaving and reopening checklist',
+      (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final AppState state = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicDetailScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: state,
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Open Drill Checklist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Drill Checklist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark all'));
+    await tester.pumpAndSettle();
+    expect(find.text('5/5 (100%)'), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Checkbox>(find.byType(Checkbox))
+          .every((Checkbox box) => box.value == false),
+      true,
+    );
+
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+    expect(find.text('Not Started'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Open Drill Checklist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Drill Checklist'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Checkbox>(find.byType(Checkbox))
+          .every((Checkbox box) => box.value == false),
+      true,
+    );
+  });
 }

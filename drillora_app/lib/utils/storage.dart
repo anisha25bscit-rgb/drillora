@@ -10,13 +10,18 @@ class StorageService {
   static const String bookmarksKey = 'drillora_bookmarks';
   static const String checklistsKey = 'drillora_checklists';
 
-  final SharedPreferences _prefs;
+  final SharedPreferences? _prefs;
   AppState? _boundState;
   void Function()? _listener;
+  Future<void> _pendingSave = Future<void>.value();
 
   static Future<StorageService> create() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    return StorageService(prefs);
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      return StorageService(prefs);
+    } catch (_) {
+      return StorageService(null);
+    }
   }
 
   Future<AppState> load() async {
@@ -51,24 +56,48 @@ class StorageService {
     _listener = null;
   }
 
-  Future<void> save(AppState state) async {
+  Future<void> save(AppState state) {
+    final List<String> bookmarks =
+        state.bookmarkedTopicIds.map((int id) => id.toString()).toList();
     final Map<String, Map<String, bool>> encodedChecklists =
         <String, Map<String, bool>>{};
     for (final MapEntry<int, Map<String, bool>> entry
         in state.checklistProgress.entries) {
-      encodedChecklists[entry.key.toString()] = entry.value;
+      encodedChecklists[entry.key.toString()] =
+          Map<String, bool>.from(entry.value);
     }
+    final String checklistsJson = jsonEncode(encodedChecklists);
 
-    await _prefs.setStringList(
-      bookmarksKey,
-      state.bookmarkedTopicIds.map((int id) => id.toString()).toList(),
+    final Future<void> nextSave = _pendingSave.then(
+      (_) => _writeSnapshot(bookmarks, checklistsJson),
     );
-    await _prefs.setString(checklistsKey, jsonEncode(encodedChecklists));
+    _pendingSave = nextSave;
+    return nextSave;
+  }
+
+  Future<void> _writeSnapshot(
+    List<String> bookmarks,
+    String checklistsJson,
+  ) async {
+    final SharedPreferences? prefs = _prefs;
+    if (prefs == null) {
+      return;
+    }
+    await _safeWrite(() => prefs.setStringList(bookmarksKey, bookmarks));
+    await _safeWrite(() => prefs.setString(checklistsKey, checklistsJson));
+  }
+
+  Future<void> _safeWrite(Future<bool> Function() write) async {
+    try {
+      await write();
+    } catch (_) {
+      return;
+    }
   }
 
   Set<int> _readBookmarks() {
     try {
-      final List<String>? stored = _prefs.getStringList(bookmarksKey);
+      final List<String>? stored = _prefs?.getStringList(bookmarksKey);
       if (stored == null) {
         return <int>{};
       }
@@ -80,7 +109,7 @@ class StorageService {
 
   Map<int, Map<String, bool>> _readChecklists() {
     try {
-      final String? raw = _prefs.getString(checklistsKey);
+      final String? raw = _prefs?.getString(checklistsKey);
       if (raw == null || raw.isEmpty) {
         return <int, Map<String, bool>>{};
       }

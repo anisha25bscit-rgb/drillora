@@ -129,4 +129,35 @@ void main() {
 
     expect(find.text('No checklist items for this drill.'), findsOneWidget);
   });
+
+  testWidgets('rapid double tap toggles a checklist item only once', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChecklistScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: state,
+        ),
+      ),
+    );
+
+    final Finder label = find.text(
+      'Drop to the floor and cover your head and neck.',
+    );
+    await tester.tap(label);
+    await tester.pump();
+    await tester.tap(label);
+    await tester.pump();
+    expect(state.getTopicProgress(0)['earthquake-01'], true);
+    expect(find.text('1/5 (20%)'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(label);
+    await tester.pump();
+    expect(state.getTopicProgress(0)['earthquake-01'], false);
+    expect(find.text('0/5 (0%)'), findsOneWidget);
+  });
 }
