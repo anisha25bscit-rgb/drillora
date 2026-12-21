@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import 'checklist_screen.dart';
+import 'reference_screen.dart';
 
 class TopicDetailScreen extends StatelessWidget {
   const TopicDetailScreen({
@@ -135,6 +136,23 @@ class TopicDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _openReference(context),
+                        icon: const Icon(Icons.bolt, size: 20),
+                        label: const Text('Quick Reference'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.primary,
+                          side: const BorderSide(color: AppTheme.primary),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(12)),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -157,6 +175,14 @@ class TopicDetailScreen extends StatelessWidget {
           state: state,
           checklist: topicChecklist,
         ),
+      ),
+    );
+  }
+
+  void _openReference(BuildContext context) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ReferenceScreen(topic: topic),
       ),
     );
   }

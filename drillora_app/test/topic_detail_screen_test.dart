@@ -75,4 +75,31 @@ void main() {
     expect(tester.widget<ElevatedButton>(button).onPressed, isNull);
     expect(find.text('Open Drill Checklist'), findsNothing);
   });
+
+  testWidgets('opens quick reference from topic detail', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicDetailScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: AppState(),
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Quick Reference'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quick Reference'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick Reference'), findsOneWidget);
+    expect(find.text('Key Points'), findsOneWidget);
+    expect(
+      find.text('Drop, Cover, Hold On is the default response.'),
+      findsOneWidget,
+    );
+    expect(find.text('Examples'), findsNothing);
+  });
 }
