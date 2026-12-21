@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -34,7 +34,7 @@ class AppTheme {
       onError: textPrimary,
       surface: surface,
       onSurface: textPrimary,
-      surfaceVariant: surfaceAlt,
+      surfaceContainerHighest: surfaceAlt,
       onSurfaceVariant: textSecondary,
       outline: textSecondary,
     );
@@ -44,19 +44,19 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: colors,
       scaffoldBackgroundColor: background,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: surface,
         foregroundColor: textPrimary,
         surfaceTintColor: surface,
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: surface,
         selectedItemColor: primary,
         unselectedItemColor: textSecondary,
       ),
-      snackBarTheme: SnackBarThemeData(
+      snackBarTheme: const SnackBarThemeData(
         backgroundColor: surfaceAlt,
-        contentTextStyle: const TextStyle(color: textPrimary),
+        contentTextStyle: TextStyle(color: textPrimary),
       ),
     );
   }

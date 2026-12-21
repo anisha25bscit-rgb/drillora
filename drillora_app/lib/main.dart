@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -15,15 +16,7 @@ class DrilloraApp extends StatelessWidget {
       title: 'Drillora',
       theme: AppTheme.theme,
       debugShowCheckedModeBanner: false,
-      home: const Scaffold(
-        appBar: AppBar(title: Text('Drillora')),
-        body: Center(
-          child: Text(
-            'Emergency and rescue drills',
-            style: TextStyle(fontSize: 20),
-          ),
-        ),
-      ),
+      home: const WelcomeScreen(),
     );
   }
 }
