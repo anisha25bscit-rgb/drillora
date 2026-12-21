@@ -24,8 +24,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Map<String, bool> getTopicProgress(int topicId) =>
-      Map<String, bool>.from(
+  void setAllChecklistItems(
+    int topicId,
+    Iterable<String> itemIds, {
+    required bool isDone,
+  }) {
+    final Map<String, bool> progress =
+        checklistProgress.putIfAbsent(topicId, () => <String, bool>{});
+    for (final String itemId in itemIds) {
+      progress[itemId] = isDone;
+    }
+    notifyListeners();
+  }
+
+  Map<String, bool> getTopicProgress(int topicId) => Map<String, bool>.from(
         checklistProgress[topicId] ?? const <String, bool>{},
       );
 

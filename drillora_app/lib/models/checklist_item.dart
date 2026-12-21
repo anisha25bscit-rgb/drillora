@@ -3,12 +3,14 @@ class ChecklistItem {
     required this.id,
     required this.topicId,
     required this.label,
+    this.phase = '',
     this.isDone = false,
   });
 
   final String id;
   final String topicId;
   final String label;
+  final String phase;
   final bool isDone;
 
   factory ChecklistItem.fromJson(Map<String, dynamic> json) {
@@ -16,6 +18,7 @@ class ChecklistItem {
       id: json['id'] as String,
       topicId: json['topicId'] as String,
       label: json['label'] as String,
+      phase: json['phase'] as String? ?? '',
       isDone: json['isDone'] as bool? ?? false,
     );
   }
@@ -25,6 +28,7 @@ class ChecklistItem {
       'id': id,
       'topicId': topicId,
       'label': label,
+      'phase': phase,
       'isDone': isDone,
     };
   }
@@ -33,12 +37,14 @@ class ChecklistItem {
     String? id,
     String? topicId,
     String? label,
+    String? phase,
     bool? isDone,
   }) {
     return ChecklistItem(
       id: id ?? this.id,
       topicId: topicId ?? this.topicId,
       label: label ?? this.label,
+      phase: phase ?? this.phase,
       isDone: isDone ?? this.isDone,
     );
   }

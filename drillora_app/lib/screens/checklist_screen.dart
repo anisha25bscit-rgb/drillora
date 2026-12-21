@@ -7,6 +7,21 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 
+const List<String> _phaseOrder = <String>['Before', 'During', 'After'];
+
+Color _phaseColor(String phase) {
+  switch (phase) {
+    case 'Before':
+      return AppTheme.warning;
+    case 'During':
+      return AppTheme.primary;
+    case 'After':
+      return AppTheme.safe;
+    default:
+      return AppTheme.textSecondary;
+  }
+}
+
 class ChecklistScreen extends StatelessWidget {
   const ChecklistScreen({
     super.key,
@@ -34,6 +49,10 @@ class ChecklistScreen extends StatelessWidget {
                   item.copyWith(isDone: progress[item.id] ?? item.isDone),
             )
             .toList();
+        final int completed =
+            items.where((ChecklistItem item) => item.isDone).length;
+        final int total = items.length;
+        final double ratio = total == 0 ? 0 : completed / total;
 
         return Scaffold(
           appBar: AppBar(
@@ -43,48 +62,265 @@ class ChecklistScreen extends StatelessWidget {
           body: SafeArea(
             child: Column(
               children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(Icons.checklist, color: AppTheme.primary),
-                      const SizedBox(width: 12),
-                      Text(
-                        formatProgress(topic.id, items),
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                _ProgressHeader(
+                  label: formatProgress(topic.id, items),
+                  ratio: ratio,
+                ),
+                _ActionBar(
+                  enabled: items.isNotEmpty,
+                  onMarkAll: () => state.setAllChecklistItems(
+                    topicId,
+                    items.map((ChecklistItem item) => item.id),
+                    isDone: true,
+                  ),
+                  onReset: () => state.setAllChecklistItems(
+                    topicId,
+                    items.map((ChecklistItem item) => item.id),
+                    isDone: false,
                   ),
                 ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final ChecklistItem item = items[index];
-                      return CheckboxListTile(
-                        value: item.isDone,
-                        title: Text(
-                          item.label,
-                          style: const TextStyle(color: AppTheme.textPrimary),
-                        ),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        activeColor: AppTheme.primary,
-                        onChanged: (_) {
-                          state.toggleChecklistItem(topicId, item.id);
-                        },
-                      );
-                    },
-                  ),
-                ),
+                Expanded(child: _buildPhaseList(items)),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPhaseList(List<ChecklistItem> items) {
+    if (items.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'No checklist items for this drill.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
+          ),
+        ),
+      );
+    }
+
+    final Map<String, List<ChecklistItem>> grouped =
+        <String, List<ChecklistItem>>{
+      for (final String phase in _phaseOrder) phase: <ChecklistItem>[],
+    };
+    for (final ChecklistItem item in items) {
+      final String phase = item.phase.isEmpty ? topic.phase : item.phase;
+      grouped.putIfAbsent(phase, () => <ChecklistItem>[]).add(item);
+    }
+
+    final List<String> phases = <String>[
+      ..._phaseOrder.where((String phase) => grouped[phase]!.isNotEmpty),
+      ...grouped.keys.where(
+        (String phase) =>
+            !_phaseOrder.contains(phase) && grouped[phase]!.isNotEmpty,
+      ),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: <Widget>[
+        for (final String phase in phases) ...<Widget>[
+          _PhaseHeader(phase: phase, count: grouped[phase]!.length),
+          for (final ChecklistItem item in grouped[phase]!)
+            _ChecklistTile(
+              item: item,
+              onChanged: () => state.toggleChecklistItem(topicId, item.id),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+class _ProgressHeader extends StatelessWidget {
+  const _ProgressHeader({required this.label, required this.ratio});
+
+  final String label;
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.checklist, color: AppTheme.primary),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 8,
+              backgroundColor: AppTheme.surfaceAlt,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({
+    required this.enabled,
+    required this.onMarkAll,
+    required this.onReset,
+  });
+
+  final bool enabled;
+  final VoidCallback onMarkAll;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: TextButton.icon(
+              onPressed: enabled ? onMarkAll : null,
+              icon: const Icon(Icons.done_all, size: 20),
+              label: const Text('Mark all'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.primary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: TextButton.icon(
+              onPressed: enabled ? onReset : null,
+              icon: const Icon(Icons.refresh, size: 20),
+              label: const Text('Reset'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhaseHeader extends StatelessWidget {
+  const _PhaseHeader({required this.phase, required this.count});
+
+  final String phase;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = _phaseColor(phase);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.all(Radius.circular(2)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            phase.toUpperCase(),
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$count ${count == 1 ? 'item' : 'items'}',
+            style: const TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChecklistTile extends StatelessWidget {
+  const _ChecklistTile({required this.item, required this.onChanged});
+
+  final ChecklistItem item;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: AppTheme.surface,
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onChanged,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: IgnorePointer(
+                    child: Checkbox(
+                      value: item.isDone,
+                      onChanged: (_) {},
+                      activeColor: AppTheme.primary,
+                      side: const BorderSide(
+                        color: AppTheme.textSecondary,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: TextStyle(
+                    color: item.isDone
+                        ? AppTheme.textSecondary
+                        : AppTheme.textPrimary,
+                    fontSize: 15,
+                    decoration: item.isDone
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
