@@ -5,18 +5,22 @@ import 'package:drillora_app/data/sample_topics.dart';
 import 'package:drillora_app/models/drill_topic.dart';
 import 'package:drillora_app/screens/topic_list_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
+import 'package:drillora_app/widgets/progress_badge.dart';
 
 void main() {
   testWidgets('shows topic cards with phase, category and progress', (
     WidgetTester tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       MaterialApp(home: TopicListScreen(state: AppState())),
     );
 
     expect(find.byType(ListView), findsOneWidget);
     expect(find.text('Earthquake'), findsOneWidget);
-    expect(find.text('During'), findsOneWidget);
+    expect(find.text('During'), findsWidgets);
     expect(find.text('Natural Hazard'), findsWidgets);
     expect(find.text('0/5 (0%)'), findsWidgets);
     expect(find.byIcon(Icons.star_border), findsWidgets);
@@ -58,16 +62,23 @@ void main() {
   });
 
   testWidgets('filters by category chip', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       MaterialApp(home: TopicListScreen(state: AppState())),
     );
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Fire Safety'));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('category-filter-Fire Safety')),
+    );
     await tester.pump();
     expect(find.text('Fire'), findsOneWidget);
     expect(find.text('Earthquake'), findsNothing);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('category-filter-All')),
+    );
     await tester.pump();
     expect(find.text('Earthquake'), findsOneWidget);
   });
@@ -108,10 +119,21 @@ void main() {
       find.byKey(const ValueKey<String>('section-header-In Progress')),
       findsNothing,
     );
+    expect(
+      tester.widget<ProgressBadge>(find.byType(ProgressBadge)).status,
+      'Not Started',
+    );
 
     state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
     await tester.pump();
-    expect(find.text('In Progress'), findsNWidgets(2));
+    expect(
+      find.byKey(const ValueKey<String>('section-header-In Progress')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<ProgressBadge>(find.byType(ProgressBadge)).status,
+      'In Progress',
+    );
     expect(find.text('1/5 (20%)'), findsOneWidget);
 
     state.setAllChecklistItems(
@@ -126,7 +148,14 @@ void main() {
       isDone: true,
     );
     await tester.pump();
-    expect(find.text('Completed'), findsNWidgets(2));
+    expect(
+      find.byKey(const ValueKey<String>('section-header-Completed')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<ProgressBadge>(find.byType(ProgressBadge)).status,
+      'Completed',
+    );
     expect(find.text('5/5 (100%)'), findsOneWidget);
   });
 
@@ -196,5 +225,67 @@ void main() {
       tester.getTopLeft(find.text('Cyclone')).dy,
       lessThan(tester.getTopLeft(find.text('Flood')).dy),
     );
+  });
+
+  testWidgets('shows summary counts and filters by bookmark and status', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final AppState state = AppState();
+    state.setAllChecklistItems(0, <String>['earthquake-01'], isDone: true);
+    state.setAllChecklistItems(
+      1,
+      <String>['fire-01', 'fire-02', 'fire-03', 'fire-04', 'fire-05'],
+      isDone: true,
+    );
+    state.toggleBookmark(0);
+    state.toggleBookmark(1);
+
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: state)),
+    );
+
+    String summary(String key) =>
+        tester.widget<Text>(find.byKey(ValueKey<String>('summary-$key'))).data!;
+
+    expect(summary('total'), '6');
+    expect(summary('bookmarked'), '2');
+    expect(summary('in-progress'), '1');
+    expect(summary('completed'), '1');
+    expect(find.text('1 of 6 drills completed'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-Bookmarked')),
+    );
+    await tester.pump();
+    expect(find.text('Earthquake'), findsOneWidget);
+    expect(find.text('Fire'), findsOneWidget);
+    expect(find.text('Cyclone'), findsNothing);
+    expect(find.text('Flood'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-In Progress')),
+    );
+    await tester.pump();
+    expect(find.text('Earthquake'), findsOneWidget);
+    expect(find.text('Fire'), findsNothing);
+    expect(find.text('Cyclone'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-Completed')),
+    );
+    await tester.pump();
+    expect(find.text('Fire'), findsOneWidget);
+    expect(find.text('Earthquake'), findsNothing);
+    expect(find.text('Cyclone'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-All')),
+    );
+    await tester.pump();
+    expect(find.text('Cyclone'), findsOneWidget);
+    expect(find.text('Earthquake'), findsOneWidget);
   });
 }

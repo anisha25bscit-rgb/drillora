@@ -16,6 +16,13 @@ const List<String> _sectionOrder = <String>[
   'Completed',
 ];
 
+const List<String> _statusFilters = <String>[
+  'All',
+  'Bookmarked',
+  'In Progress',
+  'Completed',
+];
+
 class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
     super.key,
@@ -38,6 +45,7 @@ class _TopicListScreenState extends State<TopicListScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _selectedCategory;
+  String _selectedFilter = 'All';
 
   @override
   void dispose() {
@@ -48,6 +56,10 @@ class _TopicListScreenState extends State<TopicListScreen> {
   List<DrillTopic> get _filteredTopics {
     final String query = _query.trim().toLowerCase();
     return widget.topics.where((DrillTopic topic) {
+      final int topicId = widget.topics.indexOf(topic);
+      if (!_matchesStatusFilter(topic, topicId)) {
+        return false;
+      }
       if (_selectedCategory != null && topic.category != _selectedCategory) {
         return false;
       }
@@ -74,13 +86,53 @@ class _TopicListScreenState extends State<TopicListScreen> {
         .toList();
   }
 
+  String _statusFor(DrillTopic topic, int topicId) =>
+      getTopicStatus(topic.id, _itemsFor(topic, topicId));
+
+  bool _matchesStatusFilter(DrillTopic topic, int topicId) {
+    switch (_selectedFilter) {
+      case 'Bookmarked':
+        return widget.state.isBookmarked(topicId);
+      case 'In Progress':
+        return _statusFor(topic, topicId) == 'In Progress';
+      case 'Completed':
+        return _statusFor(topic, topicId) == 'Completed';
+      default:
+        return true;
+    }
+  }
+
+  ({int total, int bookmarked, int inProgress, int completed}) _summaryStats() {
+    int bookmarked = 0;
+    int inProgress = 0;
+    int completed = 0;
+    for (int index = 0; index < widget.topics.length; index++) {
+      final DrillTopic topic = widget.topics[index];
+      if (widget.state.isBookmarked(index)) {
+        bookmarked++;
+      }
+      final String status = _statusFor(topic, index);
+      if (status == 'In Progress') {
+        inProgress++;
+      } else if (status == 'Completed') {
+        completed++;
+      }
+    }
+    return (
+      total: widget.topics.length,
+      bookmarked: bookmarked,
+      inProgress: inProgress,
+      completed: completed,
+    );
+  }
+
   Map<String, List<_TopicEntry>> _groupTopics(List<DrillTopic> topics) {
     final Map<String, List<_TopicEntry>> groups = <String, List<_TopicEntry>>{
       for (final String status in _sectionOrder) status: <_TopicEntry>[],
     };
     for (final DrillTopic topic in topics) {
       final int topicId = widget.topics.indexOf(topic);
-      final String status = getTopicStatus(topic.id, _itemsFor(topic, topicId));
+      final String status = _statusFor(topic, topicId);
       groups
           .putIfAbsent(status, () => <_TopicEntry>[])
           .add(_TopicEntry(topic: topic, topicId: topicId));
@@ -92,6 +144,33 @@ class _TopicListScreenState extends State<TopicListScreen> {
       );
     }
     return groups;
+  }
+
+  Widget _buildTopicList(List<DrillTopic> filtered) {
+    final Map<String, List<_TopicEntry>> groups = _groupTopics(filtered);
+    final List<Widget> children = <Widget>[];
+    for (final String status in _sectionOrder) {
+      final List<_TopicEntry> entries = groups[status]!;
+      if (entries.isEmpty) {
+        continue;
+      }
+      children.add(_SectionHeader(status: status, count: entries.length));
+      for (final _TopicEntry entry in entries) {
+        children.add(
+          _TopicCard(
+            topic: entry.topic,
+            topicId: entry.topicId,
+            checklist: widget.checklist,
+            state: widget.state,
+            onTap: widget.onTopicTap,
+          ),
+        );
+      }
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 16),
+      children: children,
+    );
   }
 
   @override
@@ -139,8 +218,31 @@ class _TopicListScreenState extends State<TopicListScreen> {
                 spacing: 8,
                 runSpacing: 4,
                 children: <Widget>[
+                  for (final String filter in _statusFilters)
+                    FilterChip(
+                      key: ValueKey<String>('status-filter-$filter'),
+                      label: Text(filter),
+                      selected: _selectedFilter == filter,
+                      showCheckmark: false,
+                      selectedColor: AppTheme.primary,
+                      backgroundColor: AppTheme.surface,
+                      labelStyle: const TextStyle(color: AppTheme.textPrimary),
+                      onSelected: (bool selected) => setState(
+                        () => _selectedFilter = filter,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: <Widget>[
                   FilterChip(
-                    label: const Text('All'),
+                    key: const ValueKey<String>('category-filter-All'),
+                    label: const Text('All Categories'),
                     selected: _selectedCategory == null,
                     showCheckmark: false,
                     selectedColor: AppTheme.primary,
@@ -152,6 +254,7 @@ class _TopicListScreenState extends State<TopicListScreen> {
                   ),
                   for (final String category in categories)
                     FilterChip(
+                      key: ValueKey<String>('category-filter-$category'),
                       label: Text(category),
                       selected: _selectedCategory == category,
                       showCheckmark: false,
@@ -171,48 +274,39 @@ class _TopicListScreenState extends State<TopicListScreen> {
               child: ListenableBuilder(
                 listenable: widget.state,
                 builder: (BuildContext context, Widget? child) {
+                  final ({
+                    int total,
+                    int bookmarked,
+                    int inProgress,
+                    int completed
+                  }) stats = _summaryStats();
                   final List<DrillTopic> filtered = _filteredTopics;
-                  if (filtered.isEmpty) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text(
-                          'No drills match your search',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 16,
-                          ),
-                        ),
+                  return Column(
+                    children: <Widget>[
+                      _SummaryRow(
+                        total: stats.total,
+                        bookmarked: stats.bookmarked,
+                        inProgress: stats.inProgress,
+                        completed: stats.completed,
                       ),
-                    );
-                  }
-                  final Map<String, List<_TopicEntry>> groups =
-                      _groupTopics(filtered);
-                  final List<Widget> children = <Widget>[];
-                  for (final String status in _sectionOrder) {
-                    final List<_TopicEntry> entries = groups[status]!;
-                    if (entries.isEmpty) {
-                      continue;
-                    }
-                    children.add(
-                      _SectionHeader(status: status, count: entries.length),
-                    );
-                    for (final _TopicEntry entry in entries) {
-                      children.add(
-                        _TopicCard(
-                          topic: entry.topic,
-                          topicId: entry.topicId,
-                          checklist: widget.checklist,
-                          state: widget.state,
-                          onTap: widget.onTopicTap,
-                        ),
-                      );
-                    }
-                  }
-                  return ListView(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    children: children,
+                      Expanded(
+                        child: filtered.isEmpty
+                            ? const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Text(
+                                    'No drills match your search',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : _buildTopicList(filtered),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -280,6 +374,120 @@ class _SectionHeader extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.total,
+    required this.bookmarked,
+    required this.inProgress,
+    required this.completed,
+  });
+
+  final int total;
+  final int bookmarked;
+  final int inProgress;
+  final int completed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      padding: const EdgeInsets.all(12),
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _SummaryStat(
+                  label: 'Total',
+                  value: total,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+              Expanded(
+                child: _SummaryStat(
+                  label: 'Bookmarked',
+                  value: bookmarked,
+                  color: AppTheme.primary,
+                ),
+              ),
+              Expanded(
+                child: _SummaryStat(
+                  label: 'In Progress',
+                  value: inProgress,
+                  color: AppTheme.warning,
+                ),
+              ),
+              Expanded(
+                child: _SummaryStat(
+                  label: 'Completed',
+                  value: completed,
+                  color: AppTheme.safe,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '$completed of $total drills completed',
+            style: const TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  const _SummaryStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Text(
+          '$value',
+          key: ValueKey<String>(
+            'summary-${label.toLowerCase().replaceAll(' ', '-')}',
+          ),
+          style: TextStyle(
+            color: color,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

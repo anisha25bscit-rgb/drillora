@@ -8,6 +8,9 @@ void main() {
   testWidgets('navigates through all screens and back', (
     WidgetTester tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(DrilloraApp(state: AppState()));
 
     await tester.tap(find.text('Explore Drills'));
