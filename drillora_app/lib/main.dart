@@ -13,19 +13,32 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final StorageService storage = await StorageService.create();
   final AppState state = await storage.loadAndBind();
-  runApp(DrilloraApp(state: state));
+  runApp(DrilloraApp(state: state, storage: storage));
 }
 
-class DrilloraApp extends StatelessWidget {
-  DrilloraApp({super.key, required this.state});
+class DrilloraApp extends StatefulWidget {
+  const DrilloraApp({super.key, required this.state, this.storage});
 
   final AppState state;
-  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  final StorageService? storage;
+
+  @override
+  State<DrilloraApp> createState() => _DrilloraAppState();
+}
+
+class _DrilloraAppState extends State<DrilloraApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void dispose() {
+    widget.storage?.unbind();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      navigatorKey: navigatorKey,
+      navigatorKey: _navigatorKey,
       title: 'Drillora',
       theme: AppTheme.theme,
       debugShowCheckedModeBanner: false,
@@ -34,10 +47,10 @@ class DrilloraApp extends StatelessWidget {
   }
 
   void _openTopicList() {
-    navigatorKey.currentState!.push<void>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => TopicListScreen(
-          state: state,
+          state: widget.state,
           onTopicTap: _openTopicDetail,
         ),
       ),
@@ -48,12 +61,12 @@ class DrilloraApp extends StatelessWidget {
     final int topicId = sampleTopics.indexWhere(
       (DrillTopic item) => item.id == topic.id,
     );
-    navigatorKey.currentState!.push<void>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => TopicDetailScreen(
           topic: topic,
           topicId: topicId,
-          state: state,
+          state: widget.state,
         ),
       ),
     );

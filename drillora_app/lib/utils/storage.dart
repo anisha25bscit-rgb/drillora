@@ -13,7 +13,7 @@ class StorageService {
   final SharedPreferences? _prefs;
   AppState? _boundState;
   void Function()? _listener;
-  Future<void> _pendingSave = Future<void>.value();
+  Future<void>? _pendingSave;
 
   static Future<StorageService> create() async {
     try {
@@ -68,11 +68,21 @@ class StorageService {
     }
     final String checklistsJson = jsonEncode(encodedChecklists);
 
-    final Future<void> nextSave = _pendingSave.then(
-      (_) => _writeSnapshot(bookmarks, checklistsJson),
-    );
+    final Future<void>? previousSave = _pendingSave;
+    final Future<void> nextSave = previousSave == null
+        ? _writeSnapshot(bookmarks, checklistsJson)
+        : previousSave.then(
+            (_) => _writeSnapshot(bookmarks, checklistsJson),
+          );
     _pendingSave = nextSave;
     return nextSave;
+  }
+
+  Future<void> flush() async {
+    final Future<void>? pending = _pendingSave;
+    if (pending != null) {
+      await pending;
+    }
   }
 
   Future<void> _writeSnapshot(
