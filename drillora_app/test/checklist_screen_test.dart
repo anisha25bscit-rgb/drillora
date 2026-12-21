@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:drillora_app/data/sample_topics.dart';
+import 'package:drillora_app/models/checklist_item.dart';
 import 'package:drillora_app/screens/checklist_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 
@@ -73,5 +74,59 @@ void main() {
 
     expect(size.width, greaterThanOrEqualTo(44));
     expect(size.height, greaterThanOrEqualTo(44));
+  });
+
+  testWidgets('animates checklist completion', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChecklistScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: AppState(),
+        ),
+      ),
+    );
+
+    expect(find.byType(AnimatedContainer), findsWidgets);
+    expect(find.byType(AnimatedDefaultTextStyle), findsWidgets);
+    expect(find.byType(AnimatedScale), findsWidgets);
+    expect(find.byType(TweenAnimationBuilder<double>), findsOneWidget);
+
+    final Finder label = find.text(
+      'Drop to the floor and cover your head and neck.',
+    );
+    AnimatedDefaultTextStyle styleFor(Finder text) {
+      return tester
+          .widgetList<AnimatedDefaultTextStyle>(
+            find.ancestor(
+              of: text,
+              matching: find.byType(AnimatedDefaultTextStyle),
+            ),
+          )
+          .firstWhere(
+            (AnimatedDefaultTextStyle widget) => widget.style.fontSize == 15,
+          );
+    }
+
+    expect(styleFor(label).style.decoration, TextDecoration.none);
+    await tester.tap(label);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(styleFor(label).style.decoration, TextDecoration.lineThrough);
+  });
+
+  testWidgets('shows empty checklist state', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChecklistScreen(
+          topic: sampleTopics.first,
+          topicId: 0,
+          state: AppState(),
+          checklist: const <ChecklistItem>[],
+        ),
+      ),
+    );
+
+    expect(find.text('No checklist items for this drill.'), findsOneWidget);
   });
 }

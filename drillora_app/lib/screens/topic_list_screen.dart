@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/progress_badge.dart';
 
 const List<String> _sectionOrder = <String>[
@@ -168,8 +169,68 @@ class _TopicListScreenState extends State<TopicListScreen> {
       }
     }
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 16),
       children: children,
+    );
+  }
+
+  Future<void> _handleRefresh() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+  }
+
+  String _emptyMessage(int bookmarkedCount) {
+    if (widget.topics.isEmpty) {
+      return 'No drills here yet';
+    }
+    if (_selectedFilter == 'Bookmarked' && bookmarkedCount == 0) {
+      return 'No bookmarked drills yet — tap the star to save one';
+    }
+    if (_query.trim().isNotEmpty) {
+      return 'No drills match your search';
+    }
+    return 'No drills here yet';
+  }
+
+  IconData _emptyIcon(int bookmarkedCount) {
+    if (_selectedFilter == 'Bookmarked' && bookmarkedCount == 0) {
+      return Icons.bookmark_border;
+    }
+    if (_query.trim().isNotEmpty) {
+      return Icons.search_off;
+    }
+    return Icons.inbox_outlined;
+  }
+
+  Widget _refreshable(Widget child) {
+    return RefreshIndicator(
+      onRefresh: _handleRefresh,
+      color: AppTheme.primary,
+      backgroundColor: AppTheme.surface,
+      child: child,
+    );
+  }
+
+  Widget _buildEmptyState(int bookmarkedCount) {
+    return _refreshable(
+      LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: EmptyState(
+                icon: _emptyIcon(bookmarkedCount),
+                message: _emptyMessage(bookmarkedCount),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -291,20 +352,8 @@ class _TopicListScreenState extends State<TopicListScreen> {
                       ),
                       Expanded(
                         child: filtered.isEmpty
-                            ? const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(24),
-                                  child: Text(
-                                    'No drills match your search',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: AppTheme.textSecondary,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : _buildTopicList(filtered),
+                            ? _buildEmptyState(stats.bookmarked)
+                            : _refreshable(_buildTopicList(filtered)),
                       ),
                     ],
                   );

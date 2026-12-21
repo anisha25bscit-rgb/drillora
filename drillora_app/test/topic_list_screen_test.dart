@@ -96,6 +96,74 @@ void main() {
     expect(find.byType(ListView), findsNothing);
   });
 
+  testWidgets('shows friendly empty state for bookmarked filter', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-Bookmarked')),
+    );
+    await tester.pump();
+    expect(
+      find.text('No bookmarked drills yet — tap the star to save one'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows empty state when there are no drills', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TopicListScreen(
+          state: AppState(),
+          topics: const <DrillTopic>[],
+        ),
+      ),
+    );
+
+    expect(find.text('No drills here yet'), findsOneWidget);
+  });
+
+  testWidgets('shows empty state when status filter has no matches', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('status-filter-In Progress')),
+    );
+    await tester.pump();
+    expect(find.text('No drills here yet'), findsOneWidget);
+  });
+
+  testWidgets('supports pull-to-refresh', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(home: TopicListScreen(state: AppState())),
+    );
+
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+    await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Earthquake'), findsOneWidget);
+  });
+
   testWidgets('shows not started, in progress and completed badges', (
     WidgetTester tester,
   ) async {

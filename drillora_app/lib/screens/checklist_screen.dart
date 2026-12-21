@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
+import '../widgets/empty_state.dart';
 
 const List<String> _phaseOrder = <String>['Before', 'During', 'After'];
 
@@ -90,15 +91,9 @@ class ChecklistScreen extends StatelessWidget {
 
   Widget _buildPhaseList(List<ChecklistItem> items) {
     if (items.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'No checklist items for this drill.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
-          ),
-        ),
+      return const EmptyState(
+        icon: Icons.checklist,
+        message: 'No checklist items for this drill.',
       );
     }
 
@@ -166,11 +161,24 @@ class _ProgressHeader extends StatelessWidget {
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: const BorderRadius.all(Radius.circular(4)),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 8,
-              backgroundColor: AppTheme.surfaceAlt,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: ratio),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              builder: (
+                BuildContext context,
+                double value,
+                Widget? child,
+              ) {
+                return LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  backgroundColor: AppTheme.surfaceAlt,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppTheme.primary,
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -275,49 +283,72 @@ class _ChecklistTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppTheme.surface,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onChanged,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            children: <Widget>[
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(
-                  child: IgnorePointer(
-                    child: Checkbox(
-                      value: item.isDone,
-                      onChanged: (_) {},
-                      activeColor: AppTheme.primary,
-                      side: const BorderSide(
-                        color: AppTheme.textSecondary,
-                        width: 2,
+      decoration: BoxDecoration(
+        color: item.isDone ? AppTheme.surfaceAlt : AppTheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(
+          color: item.isDone
+              ? AppTheme.safe.withValues(alpha: 0.6)
+              : AppTheme.surfaceAlt,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onChanged,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: IgnorePointer(
+                      child: AnimatedScale(
+                        scale: item.isDone ? 1 : 0.92,
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutBack,
+                        child: Checkbox(
+                          value: item.isDone,
+                          onChanged: (_) {},
+                          activeColor: AppTheme.primary,
+                          side: const BorderSide(
+                            color: AppTheme.textSecondary,
+                            width: 2,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: TextStyle(
-                    color: item.isDone
-                        ? AppTheme.textSecondary
-                        : AppTheme.textPrimary,
-                    fontSize: 15,
-                    decoration: item.isDone
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
+                const SizedBox(width: 4),
+                Expanded(
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    style: TextStyle(
+                      color: item.isDone
+                          ? AppTheme.textSecondary
+                          : AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight:
+                          item.isDone ? FontWeight.w400 : FontWeight.w500,
+                      decoration: item.isDone
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                      decorationColor: AppTheme.textSecondary,
+                    ),
+                    child: Text(item.label),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
