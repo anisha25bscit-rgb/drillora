@@ -274,50 +274,49 @@ class _TopicListScreenState extends State<TopicListScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: <Widget>[
-                  for (final String filter in _statusFilters)
-                    FilterChip(
-                      key: ValueKey<String>('status-filter-$filter'),
-                      label: Text(filter),
-                      selected: _selectedFilter == filter,
-                      showCheckmark: false,
-                      selectedColor: AppTheme.primary,
-                      backgroundColor: AppTheme.surface,
-                      labelStyle: const TextStyle(color: AppTheme.textPrimary),
-                      onSelected: (bool selected) => setState(
-                        () => _selectedFilter = filter,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: SingleChildScrollView(
+                key: const ValueKey<String>('status-filter-scroll'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (final String filter in _statusFilters)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          key: ValueKey<String>('status-filter-$filter'),
+                          label: Text(filter),
+                          selected: _selectedFilter == filter,
+                          showCheckmark: false,
+                          selectedColor: AppTheme.primary,
+                          backgroundColor: AppTheme.surface,
+                          labelStyle: const TextStyle(
+                            color: AppTheme.textPrimary,
+                          ),
+                          onSelected: (bool selected) => setState(
+                            () => _selectedFilter = filter,
+                          ),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: <Widget>[
-                  FilterChip(
-                    key: const ValueKey<String>('category-filter-All'),
-                    label: const Text('All Categories'),
-                    selected: _selectedCategory == null,
-                    showCheckmark: false,
-                    selectedColor: AppTheme.primary,
-                    backgroundColor: AppTheme.surface,
-                    labelStyle: const TextStyle(color: AppTheme.textPrimary),
-                    onSelected: (bool selected) => setState(
-                      () => _selectedCategory = null,
-                    ),
-                  ),
-                  for (final String category in categories)
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: SingleChildScrollView(
+                key: const ValueKey<String>('category-filter-scroll'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
                     FilterChip(
-                      key: ValueKey<String>('category-filter-$category'),
-                      label: Text(category),
-                      selected: _selectedCategory == category,
+                      key: const ValueKey<String>('category-filter-All'),
+                      label: const Text('All Categories'),
+                      selected: _selectedCategory == null,
                       showCheckmark: false,
                       selectedColor: AppTheme.primary,
                       backgroundColor: AppTheme.surface,
@@ -325,10 +324,28 @@ class _TopicListScreenState extends State<TopicListScreen> {
                         color: AppTheme.textPrimary,
                       ),
                       onSelected: (bool selected) => setState(
-                        () => _selectedCategory = selected ? category : null,
+                        () => _selectedCategory = null,
                       ),
                     ),
-                ],
+                    for (final String category in categories) ...<Widget>[
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        key: ValueKey<String>('category-filter-$category'),
+                        label: Text(category),
+                        selected: _selectedCategory == category,
+                        showCheckmark: false,
+                        selectedColor: AppTheme.primary,
+                        backgroundColor: AppTheme.surface,
+                        labelStyle: const TextStyle(
+                          color: AppTheme.textPrimary,
+                        ),
+                        onSelected: (bool selected) => setState(
+                          () => _selectedCategory = selected ? category : null,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
             Expanded(

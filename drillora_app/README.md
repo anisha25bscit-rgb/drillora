@@ -19,7 +19,7 @@ The app ships with six sample drills and 30 checklist items. All content is bund
 - **Quick Reference screen** highlighting the topic summary and essential key points.
 - **Bookmark and progress sync** across the topic list, topic detail, checklist, and bookmarks filter through a shared `AppState`.
 - **Local persistence** that restores saved bookmarks and checklist progress before the first frame, serializes writes, and degrades gracefully if storage is unavailable.
-- **Responsive, overflow-safe UI** with long-title handling, progress animations, and Material-based theming.
+- **Phone-friendly, overflow-safe UI** with a scrollable welcome layout, horizontally scrollable filter strips that keep drill cards visible, long-title handling, scalable text, progress animations, and Material-based theming.
 
 ## Included drills
 
@@ -45,9 +45,9 @@ The app ships with six sample drills and 30 checklist items. All content is bund
 
 ### Requirements
 
-- Flutter SDK with Dart `>=3.4.0` (verified locally with Flutter `3.50.3` and Dart `3.14.3`)
+- Flutter `>=3.47.0` with Dart `>=3.13.0` (verified locally with Flutter `3.50.3` and Dart `3.14.3`)
 - Google Chrome for web development
-- For Android APK builds: Android SDK command-line tools, Android SDK packages listed below, and JDK 17 (verified with Temurin `17.0.21.1`)
+- For local Android APK builds: Android SDK command-line tools, Android SDK packages listed below, and JDK 17 (verified with Temurin `17.0.21.1`). GitHub Actions APK builds need no local Android SDK or Android Studio.
 
 ### Run the app
 
@@ -68,9 +68,31 @@ flutter analyze
 flutter test
 ```
 
-The test suite currently contains 13 test files and 54 tests covering models, state, progress utilities, storage, every screen, navigation, bookmarks, and the end-to-end flow. The final verified run completed with no analyzer issues and all 54 tests passing.
+The test suite currently contains 14 test files and 57 tests covering models, state, progress utilities, storage, every screen, navigation, bookmarks, mobile phone layouts, and the end-to-end flow. The final verified run completed with no analyzer issues and all 57 tests passing.
 
-## Build a release APK
+## Build and install the APK through GitHub (no Android Studio)
+
+The root workflow [`.github/workflows/build-apk.yml`](../.github/workflows/build-apk.yml) builds the Android APK entirely on GitHub Actions. It installs JDK 17 and Flutter `3.50.3` on an Ubuntu runner, runs `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build apk --release`, and uploads the APK as a workflow artifact.
+
+### Download the APK
+
+- Open the [Releases](https://github.com/anisha25bscit-rgb/drillora/releases) page and download the `drillora-v<version>.apk` attached to the latest release.
+- Alternatively, open the repository's **Actions** tab, select the latest successful **Build Android APK** run, and download the `drillora-release-apk` artifact. The artifact is a zip file containing `app-release.apk` and is kept for 90 days.
+- Copy the APK to an Android phone, allow installation from unknown sources if prompted, and open it to install. The generated Android project signs builds with the debug keystore, so Android may show an unknown-developer warning; configure a production keystore before publishing to an app store.
+
+### Trigger a build or publish a new release
+
+- Pushing to `master`, opening a pull request against `master`, or manually running **Build Android APK** from **Actions → Run workflow** builds and tests the APK.
+- To publish a versioned release with the APK attached automatically:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Tags beginning with `v` trigger the same build and create a GitHub Release with the renamed `drillora-v<version>.apk` asset.
+
+## Build a release APK locally (optional)
 
 ### Requirements
 
@@ -112,9 +134,9 @@ flutter doctor -v
 
 Accept each license prompt with `y`. If `sdkmanager` is not on `PATH`, invoke it from `cmdline-tools/latest/bin/`. Ensure `ANDROID_HOME` and `ANDROID_SDK_ROOT` point to the same SDK directory when building from a terminal.
 
-## Push the project to Git
+## GitHub repository
 
-No remote is configured in the local repository yet. Check the branch and existing remotes first:
+The project is hosted at <https://github.com/anisha25bscit-rgb/drillora>. The local `origin` remote points to that repository and `master` tracks `origin/master`. Check the branch and remotes first:
 
 ```bash
 git status
@@ -122,19 +144,20 @@ git branch --show-current
 git remote -v
 ```
 
-If `git remote -v` prints nothing, add your repository as `origin` using your own repository URL (HTTPS or SSH):
+Push new commits to `master`:
 
 ```bash
-git remote add origin https://github.com/<your-username>/<your-repository>.git
+git push
 ```
 
-Push the current `master` branch and set its upstream:
+If you are starting from a fresh copy with no remote, add it and set the upstream:
 
 ```bash
+git remote add origin https://github.com/anisha25bscit-rgb/drillora.git
 git push -u origin master
 ```
 
-If your remote provider uses `main` as the default branch, either rename the local branch or push directly to `main`:
+If your remote uses `main` as the default branch, either rename the local branch or push directly to `main`:
 
 ```bash
 git branch -M main
@@ -144,6 +167,8 @@ git push -u origin main
 Use Git Credential Manager or SSH keys for authentication; never commit personal access tokens, keystores, or `key.properties` (keystores and `key.properties` are ignored by Git).
 
 ## Project structure
+
+The root `.github/workflows/build-apk.yml` workflow builds, tests, and uploads the Android APK on GitHub Actions.
 
 ```text
 drillora_app/
@@ -159,6 +184,7 @@ drillora_app/
 ├── test/                          # Unit, widget, and integration-style flow tests
 ├── android/                       # Android runner and Gradle configuration for APK builds
 ├── pubspec.yaml
+├── pubspec.lock                   # Committed dependency versions for reproducible builds
 └── analysis_options.yaml
 ```
 
