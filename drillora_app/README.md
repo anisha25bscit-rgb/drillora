@@ -47,6 +47,7 @@ The app ships with six sample drills and 30 checklist items. All content is bund
 
 - Flutter SDK with Dart `>=3.4.0` (verified locally with Flutter `3.50.3` and Dart `3.14.3`)
 - Google Chrome for web development
+- For Android APK builds: Android SDK command-line tools, Android SDK packages listed below, and JDK 17 (verified with Temurin `17.0.21.1`)
 
 ### Run the app
 
@@ -69,6 +70,79 @@ flutter test
 
 The test suite currently contains 13 test files and 54 tests covering models, state, progress utilities, storage, every screen, navigation, bookmarks, and the end-to-end flow. The final verified run completed with no analyzer issues and all 54 tests passing.
 
+## Build a release APK
+
+### Requirements
+
+- Android SDK containing `platform-tools`, Platform 36, Build-Tools 36.0.0, NDK `28.2.13676358`, and CMake `3.22.1`
+- JDK 17 configured for Flutter
+- Android SDK location configured with `flutter config --android-sdk` or `ANDROID_HOME` / `ANDROID_SDK_ROOT`
+
+### Build
+
+From the repository root:
+
+```bash
+cd drillora_app
+flutter pub get
+flutter build apk --release
+```
+
+The verified release artifact is written to `build/app/outputs/flutter-apk/app-release.apk` (about 47 MB). The repository's generated Android template signs release builds with the debug keystore; configure a production keystore before publishing to an app store.
+
+If Flutter picks an incompatible JDK during the build (for example, a JDK 25 installation that fails while compiling plugin Java sources), point Flutter at JDK 17:
+
+```bash
+flutter config --jdk-dir "C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+flutter doctor -v
+```
+
+### Install Android command-line tools if missing
+
+1. Download the Android SDK command-line tools from <https://developer.android.com/studio#command-line-tools-only>.
+2. Extract them so that `cmdline-tools/latest/bin/sdkmanager` (or `sdkmanager.bat` on Windows) exists inside the Android SDK directory.
+3. Install the required packages and accept the licenses:
+
+```bash
+sdkmanager --sdk_root="C:\Users\<you>\AppData\Local\Android\sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+flutter config --android-sdk "C:\Users\<you>\AppData\Local\Android\sdk"
+flutter doctor --android-licenses
+flutter doctor -v
+```
+
+Accept each license prompt with `y`. If `sdkmanager` is not on `PATH`, invoke it from `cmdline-tools/latest/bin/`. Ensure `ANDROID_HOME` and `ANDROID_SDK_ROOT` point to the same SDK directory when building from a terminal.
+
+## Push the project to Git
+
+No remote is configured in the local repository yet. Check the branch and existing remotes first:
+
+```bash
+git status
+git branch --show-current
+git remote -v
+```
+
+If `git remote -v` prints nothing, add your repository as `origin` using your own repository URL (HTTPS or SSH):
+
+```bash
+git remote add origin https://github.com/<your-username>/<your-repository>.git
+```
+
+Push the current `master` branch and set its upstream:
+
+```bash
+git push -u origin master
+```
+
+If your remote provider uses `main` as the default branch, either rename the local branch or push directly to `main`:
+
+```bash
+git branch -M main
+git push -u origin main
+```
+
+Use Git Credential Manager or SSH keys for authentication; never commit personal access tokens, keystores, or `key.properties` (keystores and `key.properties` are ignored by Git).
+
 ## Project structure
 
 ```text
@@ -83,6 +157,7 @@ drillora_app/
 │   ├── utils/                     # Progress helpers and StorageService
 │   └── widgets/                   # Bookmark button, progress badge, empty state
 ├── test/                          # Unit, widget, and integration-style flow tests
+├── android/                       # Android runner and Gradle configuration for APK builds
 ├── pubspec.yaml
 └── analysis_options.yaml
 ```
