@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e8acbd0] - 2026-12-25 22:03:17 IST
+
+- **Progression**: `0517c46` --> `379cc63` --> `e8acbd0`
+- **Old Commit Hash**: `0517c46` (changelog commit: `379cc63`)
+- **New Commit Hash**: `e8acbd0`
+- **Timestamp (IST)**: `2026-12-25 22:03:17 IST`
+- **Commit Message**: `test: add progress utility tests`
+
+### Progression Summary
+- Expanded progress_test.dart with AppState-backed tests for partial, complete, reset, isolated-topic, and fresh-state progress.
+- Verified getCompletedCount, getCompletionPercentage, formatProgress, and getTopicStatus update from single-item and batch checklist mutations.
+- Preserved mocked map coverage for missing data, zero/partial/full completion, and unrelated topic data.
+- Ran flutter analyze clean and flutter test with all 54 tests passing.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the progress test additions or flutter test run.
+- Work was performed through local test and git operations with no GUI typing captured.
+
+---
+
 ## [0517c46] - 2026-12-25 22:00:58 IST
 
 - **Progression**: `e2e9590` --> `cb02e67` --> `0517c46`
