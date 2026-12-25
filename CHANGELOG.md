@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e2e9590] - 2026-12-25 21:47:34 IST
+
+- **Progression**: `24d305b` --> `9e06ea0` --> `e2e9590`
+- **Old Commit Hash**: `24d305b` (changelog commit: `9e06ea0`)
+- **New Commit Hash**: `e2e9590`
+- **Timestamp (IST)**: `2026-12-25 21:47:34 IST`
+- **Commit Message**: `feat: add empty states and polish`
+
+### Progression Summary
+- Added friendly topic-list empty states for missing bookmarks and empty drill lists while preserving no-match search messaging.
+- Added pull-to-refresh on the topic list that reloads persisted bookmarks and checklist progress from AppStorage.
+- Animated checklist tile surfaces, status pill, and progress bar changes and aligned action button typography with the theme.
+- Added empty-state, refresh, and animation tests; all 48 tests pass and flutter analyze reports no issues.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the empty states, refresh, checklist animations, or their tests.
+- Work was performed through local Flutter analyze/test and git operations with no GUI typing captured.
+
+---
+
 ## [24d305b] - 2026-12-25 20:09:41 IST
 
 - **Progression**: `6a5f0f4` --> `c5ea061` --> `24d305b`
