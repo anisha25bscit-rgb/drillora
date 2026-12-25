@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [24d305b] - 2026-12-25 20:09:41 IST
+
+- **Progression**: `6a5f0f4` --> `c5ea061` --> `24d305b`
+- **Old Commit Hash**: `6a5f0f4` (changelog commit: `c5ea061`)
+- **New Commit Hash**: `24d305b`
+- **Timestamp (IST)**: `2026-12-25 20:09:41 IST`
+- **Commit Message**: `feat: add summary counts and filters`
+
+### Progression Summary
+- Added a summary card above the topic list with Total, Bookmarked, In Progress, and Completed counts plus "X of 6 drills completed".
+- Added All, Bookmarked, In Progress, and Completed filter chips that combine with search and category filters.
+- Summary counts and filters update live from AppState bookmarks and checklist progress, with empty-state handling.
+- Added summary/filter tests and updated existing tests for the new controls and layout; all 44 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the summary counts and filter chip edits or their tests.
+
+---
+
 ## [6a5f0f4] - 2026-12-25 20:03:03 IST
 
 - **Progression**: `36e2c58` --> `a23bbc1` --> `6a5f0f4`
