@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6a5f0f4] - 2026-12-25 20:03:03 IST
+
+- **Progression**: `36e2c58` --> `a23bbc1` --> `6a5f0f4`
+- **Old Commit Hash**: `36e2c58` (changelog commit: `a23bbc1`)
+- **New Commit Hash**: `6a5f0f4`
+- **Timestamp (IST)**: `2026-12-25 20:03:03 IST`
+- **Commit Message**: `feat: group topics into sections`
+
+### Progression Summary
+- Replaced the flat topic list with grouped In Progress, Not Started, and Completed sections in that order.
+- Empty sections are hidden, headers show counts like Not Started (6), and topics are alphabetically sorted within each section.
+- Grouping recomputes live from AppState checklist progress and respects active search and category filters.
+- Updated existing list tests for alphabetical ordering and added section grouping tests; all 39 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the grouped topic section edits or their tests.
+
+---
+
 ## [36e2c58] - 2026-12-25 19:59:18 IST
 
 - **Progression**: `d4a496b` --> `a8cd6ba` --> `36e2c58`
