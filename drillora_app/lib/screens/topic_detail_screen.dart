@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import 'checklist_screen.dart';
+import 'reference_screen.dart';
 
 class TopicDetailScreen extends StatelessWidget {
   const TopicDetailScreen({
@@ -14,12 +15,14 @@ class TopicDetailScreen extends StatelessWidget {
     required this.appState,
     this.topicKey,
     this.onOpenChecklist,
+    this.onOpenReference,
   });
 
   final DrillTopic topic;
   final AppState appState;
   final int? topicKey;
   final VoidCallback? onOpenChecklist;
+  final VoidCallback? onOpenReference;
 
   int _resolveTopicKey() {
     final provided = topicKey;
@@ -32,6 +35,19 @@ class TopicDetailScreen extends StatelessWidget {
 
   bool _hasChecklist() {
     return sampleChecklists.any((item) => item.topicId == topic.id);
+  }
+
+  void _handleOpenReference(BuildContext context) {
+    final callback = onOpenReference;
+    if (callback != null) {
+      callback();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReferenceScreen(topic: topic),
+      ),
+    );
   }
 
   void _handleOpenChecklist(BuildContext context) {
@@ -153,20 +169,32 @@ class TopicDetailScreen extends StatelessWidget {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: FilledButton.icon(
-                onPressed: hasChecklist
-                    ? () => _handleOpenChecklist(context)
-                    : null,
-                icon: Icon(
-                  hasChecklist
-                      ? Icons.checklist_rounded
-                      : Icons.hourglass_empty_rounded,
-                ),
-                label: Text(
-                  hasChecklist
-                      ? 'Open Drill Checklist'
-                      : 'Checklist coming soon',
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => _handleOpenReference(context),
+                    icon: const Icon(Icons.speed_rounded),
+                    label: const Text('Quick Reference'),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: hasChecklist
+                        ? () => _handleOpenChecklist(context)
+                        : null,
+                    icon: Icon(
+                      hasChecklist
+                          ? Icons.checklist_rounded
+                          : Icons.hourglass_empty_rounded,
+                    ),
+                    label: Text(
+                      hasChecklist
+                          ? 'Open Drill Checklist'
+                          : 'Checklist coming soon',
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
