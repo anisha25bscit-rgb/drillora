@@ -20,6 +20,11 @@ void main() {
   testWidgets('tapping Explore Drills opens the topic list', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(DrilloraApp(appState: AppState()));
 
     await tester.tap(find.text('Explore Drills'));

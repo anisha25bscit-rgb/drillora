@@ -25,7 +25,14 @@ void main() {
     await pumpTopicList(tester);
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('category-filter-All')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('status-filter-All')), findsOneWidget);
+    for (final filter in ['Bookmarked', 'In Progress', 'Completed']) {
+      expect(find.widgetWithText(ChoiceChip, filter), findsOneWidget);
+    }
     for (final category in [
       'Fire Safety',
       'First Aid',
@@ -86,7 +93,7 @@ void main() {
     expect(find.text('Medical Emergency'), findsNothing);
     expect(find.text('Evacuation Drill'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.tap(find.byKey(const ValueKey('category-filter-All')));
     await tester.pump();
     expect(find.text('Fire'), findsOneWidget);
     expect(find.text('Medical Emergency'), findsOneWidget);

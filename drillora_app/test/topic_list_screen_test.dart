@@ -1,6 +1,7 @@
 import 'package:drillora_app/screens/topic_list_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 import 'package:drillora_app/theme/app_theme.dart';
+import 'package:drillora_app/widgets/status_badge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,18 +87,31 @@ void main() {
     final appState = AppState();
     await tester.pumpWidget(buildScreen(appState));
 
+    Color? badgeStatusColor(String label) {
+      final finder = find.descendant(
+        of: find.byType(StatusBadge),
+        matching: find.text(label),
+      );
+      expect(finder, findsOneWidget);
+      return tester.widget<Text>(finder).style?.color;
+    }
+
     expect(
-      tester.widget<Text>(find.text('Not Started').first).style?.color,
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byType(StatusBadge),
+              matching: find.text('Not Started'),
+            ).first,
+          )
+          .style
+          ?.color,
       AppColors.textSecondary,
     );
     appState.toggleChecklistItem(1, 'earthquake-1');
     await tester.pump();
 
-    expect(find.text('In Progress'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('In Progress')).style?.color,
-      AppColors.warning,
-    );
+    expect(badgeStatusColor('In Progress'), AppColors.warning);
     expect(find.text('1/5 completed'), findsOneWidget);
 
     for (final itemId in [
@@ -110,11 +124,7 @@ void main() {
     }
     await tester.pump();
 
-    expect(find.text('Completed'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('Completed')).style?.color,
-      AppColors.safe,
-    );
+    expect(badgeStatusColor('Completed'), AppColors.safe);
     expect(find.text('5/5 completed'), findsOneWidget);
   });
 

@@ -10,6 +10,8 @@ import '../widgets/bookmark_button.dart';
 import '../widgets/status_badge.dart';
 import 'topic_detail_screen.dart';
 
+enum _TopicFilter { all, bookmarked, inProgress, completed }
+
 class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
     super.key,
@@ -29,6 +31,7 @@ class TopicListScreen extends StatefulWidget {
 class _TopicListScreenState extends State<TopicListScreen> {
   final TextEditingController _searchController = TextEditingController();
   String? _selectedCategory;
+  _TopicFilter _selectedFilter = _TopicFilter.all;
 
   @override
   void dispose() {
@@ -75,6 +78,23 @@ class _TopicListScreenState extends State<TopicListScreen> {
     return (index >= 0 ? index : 0) + 1;
   }
 
+  String _statusFor(DrillTopic topic) {
+    final key = _topicKeyFor(topic);
+    final progress = {
+      key: _checklistForTopic(topic, key, widget.appState),
+    };
+    return getTopicStatus(key, progress);
+  }
+
+  String _filterLabel(_TopicFilter filter) {
+    return switch (filter) {
+      _TopicFilter.all => 'All',
+      _TopicFilter.bookmarked => 'Bookmarked',
+      _TopicFilter.inProgress => 'In Progress',
+      _TopicFilter.completed => 'Completed',
+    };
+  }
+
   List<_TopicSection> _groupTopics(List<DrillTopic> topics) {
     final grouped = <String, List<DrillTopic>>{
       'In Progress': <DrillTopic>[],
@@ -82,11 +102,7 @@ class _TopicListScreenState extends State<TopicListScreen> {
       'Completed': <DrillTopic>[],
     };
     for (final topic in topics) {
-      final key = _topicKeyFor(topic);
-      final progress = {
-        key: _checklistForTopic(topic, key, widget.appState),
-      };
-      grouped[getTopicStatus(key, progress)]!.add(topic);
+      grouped[_statusFor(topic)]!.add(topic);
     }
 
     final sections = <_TopicSection>[];
@@ -153,6 +169,7 @@ class _TopicListScreenState extends State<TopicListScreen> {
               child: Row(
                 children: [
                   _CategoryChip(
+                    key: const ValueKey('category-filter-All'),
                     label: 'All',
                     selected: _selectedCategory == null,
                     onSelected: () => setState(() => _selectedCategory = null),
@@ -160,6 +177,7 @@ class _TopicListScreenState extends State<TopicListScreen> {
                   for (final category in categories) ...[
                     const SizedBox(width: 8),
                     _CategoryChip(
+                      key: ValueKey('category-filter-$category'),
                       label: category,
                       selected: _selectedCategory == category,
                       onSelected: () =>
@@ -171,56 +189,141 @@ class _TopicListScreenState extends State<TopicListScreen> {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: filteredTopics.isEmpty
-                  ? const _EmptySearchState()
-                  : ListenableBuilder(
-                      listenable: widget.appState,
-                      builder: (context, _) {
-                        final sections = _groupTopics(filteredTopics);
-                        return ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: ListenableBuilder(
+                listenable: widget.appState,
+                builder: (context, _) {
+                  final statuses = <DrillTopic, String>{
+                    for (final topic in widget.topics) topic: _statusFor(topic),
+                  };
+                  var bookmarkedCount = 0;
+                  var inProgressCount = 0;
+                  var completedCount = 0;
+                  for (final topic in widget.topics) {
+                    if (widget.appState.isBookmarked(_topicKeyFor(topic))) {
+                      bookmarkedCount++;
+                    }
+                    final status = statuses[topic];
+                    if (status == 'In Progress') {
+                      inProgressCount++;
+                    } else if (status == 'Completed') {
+                      completedCount++;
+                    }
+                  }
+
+                  final visibleTopics = filteredTopics.where((topic) {
+                    return switch (_selectedFilter) {
+                      _TopicFilter.all => true,
+                      _TopicFilter.bookmarked =>
+                        widget.appState.isBookmarked(_topicKeyFor(topic)),
+                      _TopicFilter.inProgress =>
+                        statuses[topic] == 'In Progress',
+                      _TopicFilter.completed => statuses[topic] == 'Completed',
+                    };
+                  }).toList();
+                  final sections = _groupTopics(visibleTopics);
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _SummaryRow(
+                          total: widget.topics.length,
+                          bookmarked: bookmarkedCount,
+                          inProgress: inProgressCount,
+                          completed: completedCount,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
                           children: [
-                            for (var sectionIndex = 0;
-                                sectionIndex < sections.length;
-                                sectionIndex++) ...[
-                              if (sectionIndex > 0)
-                                const SizedBox(height: 12),
-                              _SectionHeader(
-                                status: sections[sectionIndex].status,
-                                count: sections[sectionIndex].topics.length,
-                              ),
-                              const SizedBox(height: 10),
-                              for (final topic
-                                  in sections[sectionIndex].topics)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _TopicCard(
-                                    topic: topic,
-                                    topicKey: _topicKeyFor(topic),
-                                    appState: widget.appState,
-                                    onTap: () {
-                                      final callback = widget.onTopicTap;
-                                      if (callback != null) {
-                                        callback(topic);
-                                        return;
-                                      }
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => TopicDetailScreen(
-                                            topic: topic,
-                                            appState: widget.appState,
-                                            topicKey: _topicKeyFor(topic),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
+                            for (var index = 0;
+                                index < _TopicFilter.values.length;
+                                index++) ...[
+                              if (index > 0) const SizedBox(width: 8),
+                              _CategoryChip(
+                                key: ValueKey(
+                                  'status-filter-${_filterLabel(_TopicFilter.values[index])}',
                                 ),
+                                label: _filterLabel(
+                                  _TopicFilter.values[index],
+                                ),
+                                selected:
+                                    _selectedFilter ==
+                                    _TopicFilter.values[index],
+                                onSelected: () => setState(() {
+                                  _selectedFilter =
+                                      _TopicFilter.values[index];
+                                }),
+                              ),
                             ],
                           ],
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: visibleTopics.isEmpty
+                            ? const _EmptySearchState()
+                            : ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  0,
+                                  16,
+                                  24,
+                                ),
+                                children: [
+                                  for (var sectionIndex = 0;
+                                      sectionIndex < sections.length;
+                                      sectionIndex++) ...[
+                                    if (sectionIndex > 0)
+                                      const SizedBox(height: 12),
+                                    _SectionHeader(
+                                      status: sections[sectionIndex].status,
+                                      count: sections[sectionIndex].topics.length,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    for (final topic
+                                        in sections[sectionIndex].topics)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 12,
+                                        ),
+                                        child: _TopicCard(
+                                          topic: topic,
+                                          topicKey: _topicKeyFor(topic),
+                                          appState: widget.appState,
+                                          onTap: () {
+                                            final callback = widget.onTopicTap;
+                                            if (callback != null) {
+                                              callback(topic);
+                                              return;
+                                            }
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute<void>(
+                                                builder: (_) =>
+                                                    TopicDetailScreen(
+                                                      topic: topic,
+                                                      appState: widget.appState,
+                                                      topicKey: _topicKeyFor(
+                                                        topic,
+                                                      ),
+                                                    ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                ],
+                              ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -282,8 +385,143 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.total,
+    required this.bookmarked,
+    required this.inProgress,
+    required this.completed,
+  });
+
+  final int total;
+  final int bookmarked;
+  final int inProgress;
+  final int completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryMetric(
+                  id: 'total',
+                  label: 'Total',
+                  value: total,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Expanded(
+                child: _SummaryMetric(
+                  id: 'bookmarked',
+                  label: 'Bookmarked',
+                  value: bookmarked,
+                  color: AppColors.warning,
+                ),
+              ),
+              Expanded(
+                child: _SummaryMetric(
+                  id: 'inProgress',
+                  label: 'In Progress',
+                  value: inProgress,
+                  color: AppColors.primaryLight,
+                ),
+              ),
+              Expanded(
+                child: _SummaryMetric(
+                  id: 'completed',
+                  label: 'Completed',
+                  value: completed,
+                  color: AppColors.safe,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(
+                Icons.task_alt_rounded,
+                size: 16,
+                color: AppColors.safe,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '$completed of $total drills completed',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.id,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String id;
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$value',
+          key: ValueKey('summary-$id-value'),
+          style: textTheme.titleLarge?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            key: ValueKey('summary-$id-label'),
+            maxLines: 1,
+            style: textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onSelected,

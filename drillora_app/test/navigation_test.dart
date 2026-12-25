@@ -11,6 +11,11 @@ void main() {
   testWidgets(
     'navigates Welcome to TopicList to TopicDetail to Checklist and back',
     (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1000, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final appState = AppState();
       await tester.pumpWidget(DrilloraApp(appState: appState));
 
