@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ea350c0] - 2026-12-25 19:17:15 IST
+
+- **Progression**: `68ab82a` --> `94d4179` --> `ea350c0`
+- **Old Commit Hash**: `68ab82a` (changelog commit: `94d4179`)
+- **New Commit Hash**: `ea350c0`
+- **Timestamp (IST)**: `2026-12-25 19:17:15 IST`
+- **Commit Message**: `feat: add sample checklists`
+
+### Progression Summary
+- Added drillora_app/lib/data/sample_checklists.dart with 30 actionable checklist items.
+- Covered all six sample topics across the Before, During, and After phases.
+- Each item has a unique id, matching topicId, actionable label, and isDone set to false.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of sample_checklists.dart.
+
+---
+
 ## [68ab82a] - 2026-12-25 19:15:31 IST
 
 - **Progression**: `55f20cc` --> `b26c20f` --> `68ab82a`
