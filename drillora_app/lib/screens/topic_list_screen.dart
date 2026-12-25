@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
+import 'topic_detail_screen.dart';
 
 class TopicListScreen extends StatelessWidget {
   const TopicListScreen({
@@ -28,28 +29,45 @@ class TopicListScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
-      body: ListenableBuilder(
-        listenable: appState,
-        builder: (context, _) {
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            itemCount: topics.length,
-            itemBuilder: (context, index) {
-              final topic = topics[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _TopicCard(
-                  topic: topic,
-                  topicKey: _topicKeyFor(topic, index),
-                  appState: appState,
-                  onTap: onTopicTap == null
-                      ? null
-                      : () => onTopicTap!(topic),
-                ),
-              );
-            },
-          );
-        },
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: appState,
+          builder: (context, _) {
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              itemCount: topics.length,
+              itemBuilder: (context, index) {
+                final topic = topics[index];
+                final topicKey = _topicKeyFor(topic, index);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _TopicCard(
+                    topic: topic,
+                    topicKey: topicKey,
+                    appState: appState,
+                    onTap: () {
+                      final callback = onTopicTap;
+                      if (callback != null) {
+                        callback(topic);
+                        return;
+                      }
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TopicDetailScreen(
+                            topic: topic,
+                            appState: appState,
+                            topicKey: topicKey,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

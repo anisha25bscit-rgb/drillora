@@ -80,15 +80,20 @@ void main() {
     expect(opened, isTrue);
   });
 
-  testWidgets('Open Drill Checklist shows a placeholder when no callback is set', (
+  testWidgets('Open Drill Checklist navigates to the checklist screen', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(buildScreen(AppState()));
 
     await tester.tap(find.text('Open Drill Checklist'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Drill checklist is coming soon.'), findsOneWidget);
+    expect(find.text('Drill Checklist'), findsOneWidget);
+    expect(
+      find.text(
+        'Drop to your hands and knees before the shaking knocks you down.',
+      ),
+      findsOneWidget,
+    );
   });
 }

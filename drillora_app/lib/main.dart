@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/welcome_screen.dart';
+import 'state/app_state.dart';
 import 'theme/app_theme.dart';
+import 'utils/storage.dart';
 
-void main() {
-  runApp(const DrilloraApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final appState = await AppStorage.loadAppState();
+  runApp(DrilloraApp(appState: appState));
 }
 
 class DrilloraApp extends StatelessWidget {
-  const DrilloraApp({super.key});
+  const DrilloraApp({super.key, required this.appState});
+
+  final AppState appState;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +22,7 @@ class DrilloraApp extends StatelessWidget {
       title: 'Drillora',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: const WelcomeScreen(),
+      home: WelcomeScreen(appState: appState),
     );
   }
 }

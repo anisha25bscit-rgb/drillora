@@ -4,6 +4,7 @@ import '../data/sample_topics.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'checklist_screen.dart';
 
 class TopicDetailScreen extends StatelessWidget {
   const TopicDetailScreen({
@@ -34,10 +35,13 @@ class TopicDetailScreen extends StatelessWidget {
       callback();
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Drill checklist is coming soon.'),
-        behavior: SnackBarBehavior.floating,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChecklistScreen(
+          topic: topic,
+          appState: appState,
+          topicKey: _resolveTopicKey(),
+        ),
       ),
     );
   }

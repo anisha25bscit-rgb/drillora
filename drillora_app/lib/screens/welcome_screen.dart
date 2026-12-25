@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'topic_list_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, this.onExplore});
+  const WelcomeScreen({
+    super.key,
+    required this.appState,
+    this.onExplore,
+  });
 
+  final AppState appState;
   final VoidCallback? onExplore;
 
   void _handleExplore(BuildContext context) {
@@ -13,10 +20,9 @@ class WelcomeScreen extends StatelessWidget {
       callback();
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Drill library is coming soon.'),
-        behavior: SnackBarBehavior.floating,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TopicListScreen(appState: appState),
       ),
     );
   }
