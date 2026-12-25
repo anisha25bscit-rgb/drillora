@@ -8,7 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 import 'topic_detail_screen.dart';
 
-class TopicListScreen extends StatelessWidget {
+class TopicListScreen extends StatefulWidget {
   const TopicListScreen({
     super.key,
     required this.appState,
@@ -21,7 +21,55 @@ class TopicListScreen extends StatelessWidget {
   final ValueChanged<DrillTopic>? onTopicTap;
 
   @override
+  State<TopicListScreen> createState() => _TopicListScreenState();
+}
+
+class _TopicListScreenState extends State<TopicListScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _categories {
+    final categories = {
+      for (final topic in widget.topics) topic.category,
+    }.toList()..sort();
+    return categories;
+  }
+
+  List<DrillTopic> get _filteredTopics {
+    final query = _searchController.text.trim().toLowerCase();
+    return widget.topics.where((topic) {
+      final matchesCategory =
+          _selectedCategory == null || topic.category == _selectedCategory;
+      if (!matchesCategory) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
+      return topic.title.toLowerCase().contains(query) ||
+          topic.summary.toLowerCase().contains(query) ||
+          topic.category.toLowerCase().contains(query) ||
+          topic.phase.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final categories = _categories;
+    final filteredTopics = _filteredTopics;
+    final hasQuery = _searchController.text.isNotEmpty;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -31,42 +79,99 @@ class TopicListScreen extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: ListenableBuilder(
-          listenable: appState,
-          builder: (context, _) {
-            return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: topics.length,
-              itemBuilder: (context, index) {
-                final topic = topics[index];
-                final topicKey = _topicKeyFor(topic, index);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _TopicCard(
-                    topic: topic,
-                    topicKey: topicKey,
-                    appState: appState,
-                    onTap: () {
-                      final callback = onTopicTap;
-                      if (callback != null) {
-                        callback(topic);
-                        return;
-                      }
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TopicDetailScreen(
-                            topic: topic,
-                            appState: appState,
-                            topicKey: topicKey,
-                          ),
-                        ),
-                      );
-                    },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                autocorrect: false,
+                style: const TextStyle(color: AppColors.textPrimary),
+                decoration: InputDecoration(
+                  hintText: 'Search drills, phases, categories...',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.textSecondary,
                   ),
-                );
-              },
-            );
-          },
+                  suffixIcon: hasQuery
+                      ? IconButton(
+                          onPressed: _clearSearch,
+                          icon: const Icon(Icons.close_rounded),
+                          color: AppColors.textSecondary,
+                          tooltip: 'Clear search',
+                        )
+                      : null,
+                ),
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  _CategoryChip(
+                    label: 'All',
+                    selected: _selectedCategory == null,
+                    onSelected: () => setState(() => _selectedCategory = null),
+                  ),
+                  for (final category in categories) ...[
+                    const SizedBox(width: 8),
+                    _CategoryChip(
+                      label: category,
+                      selected: _selectedCategory == category,
+                      onSelected: () =>
+                          setState(() => _selectedCategory = category),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: filteredTopics.isEmpty
+                  ? const _EmptySearchState()
+                  : ListenableBuilder(
+                      listenable: widget.appState,
+                      builder: (context, _) {
+                        return ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          itemCount: filteredTopics.length,
+                          itemBuilder: (context, index) {
+                            final topic = filteredTopics[index];
+                            final topicKey = _topicKeyFor(topic, index);
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _TopicCard(
+                                topic: topic,
+                                topicKey: topicKey,
+                                appState: widget.appState,
+                                onTap: () {
+                                  final callback = widget.onTopicTap;
+                                  if (callback != null) {
+                                    callback(topic);
+                                    return;
+                                  }
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TopicDetailScreen(
+                                        topic: topic,
+                                        appState: widget.appState,
+                                        topicKey: topicKey,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -76,6 +181,89 @@ class TopicListScreen extends StatelessWidget {
 int _topicKeyFor(DrillTopic topic, int index) {
   final sampleIndex = sampleTopics.indexWhere((item) => item.id == topic.id);
   return (sampleIndex >= 0 ? sampleIndex : index) + 1;
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      showCheckmark: false,
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      side: BorderSide(
+        color: selected ? AppColors.primaryLight : AppColors.border,
+      ),
+      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+    );
+  }
+}
+
+class _EmptySearchState extends StatelessWidget {
+  const _EmptySearchState();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(
+                Icons.search_off_rounded,
+                size: 36,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No drills match your search',
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Try a different keyword or category.',
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _TopicCard extends StatelessWidget {

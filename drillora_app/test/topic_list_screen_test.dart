@@ -40,10 +40,10 @@ void main() {
     expect(find.text('Before'), findsNWidgets(2));
     expect(find.text('During'), findsNWidgets(3));
     expect(find.text('After'), findsOneWidget);
-    expect(find.text('Natural Disaster'), findsNWidgets(3));
-    expect(find.text('Fire Safety'), findsOneWidget);
-    expect(find.text('First Aid'), findsOneWidget);
-    expect(find.text('Preparedness'), findsOneWidget);
+    expect(find.text('Natural Disaster'), findsNWidgets(4));
+    expect(find.text('Fire Safety'), findsNWidgets(2));
+    expect(find.text('First Aid'), findsNWidgets(2));
+    expect(find.text('Preparedness'), findsNWidgets(2));
     expect(
       find.text(
         'Protect yourself from falling debris while the ground shakes, then evacuate carefully once it stops.',
