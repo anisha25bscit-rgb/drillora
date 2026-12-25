@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/sample_checklists.dart';
 import '../data/sample_topics.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
@@ -29,6 +30,10 @@ class TopicDetailScreen extends StatelessWidget {
     return index + 1;
   }
 
+  bool _hasChecklist() {
+    return sampleChecklists.any((item) => item.topicId == topic.id);
+  }
+
   void _handleOpenChecklist(BuildContext context) {
     final callback = onOpenChecklist;
     if (callback != null) {
@@ -49,6 +54,7 @@ class TopicDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final key = _resolveTopicKey();
+    final hasChecklist = _hasChecklist();
     final textTheme = Theme.of(context).textTheme;
 
     return ListenableBuilder(
@@ -148,9 +154,19 @@ class TopicDetailScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: FilledButton.icon(
-                onPressed: () => _handleOpenChecklist(context),
-                icon: const Icon(Icons.checklist_rounded),
-                label: const Text('Open Drill Checklist'),
+                onPressed: hasChecklist
+                    ? () => _handleOpenChecklist(context)
+                    : null,
+                icon: Icon(
+                  hasChecklist
+                      ? Icons.checklist_rounded
+                      : Icons.hourglass_empty_rounded,
+                ),
+                label: Text(
+                  hasChecklist
+                      ? 'Open Drill Checklist'
+                      : 'Checklist coming soon',
+                ),
               ),
             ),
           ),

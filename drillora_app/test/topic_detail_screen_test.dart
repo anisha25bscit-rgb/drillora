@@ -1,4 +1,5 @@
 import 'package:drillora_app/data/sample_topics.dart';
+import 'package:drillora_app/models/drill_topic.dart';
 import 'package:drillora_app/screens/topic_detail_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 import 'package:drillora_app/theme/app_theme.dart';
@@ -11,11 +12,12 @@ void main() {
   Widget buildScreen(
     AppState appState, {
     VoidCallback? onOpenChecklist,
+    DrillTopic? customTopic,
   }) {
     return MaterialApp(
       theme: AppTheme.darkTheme,
       home: TopicDetailScreen(
-        topic: topic,
+        topic: customTopic ?? topic,
         appState: appState,
         onOpenChecklist: onOpenChecklist,
       ),
@@ -95,5 +97,37 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows disabled Checklist coming soon when no checklist exists', (
+    WidgetTester tester,
+  ) async {
+    const noChecklistTopic = DrillTopic(
+      id: 'wildfire',
+      title: 'Wildfire',
+      phase: 'Before',
+      category: 'Natural Disaster',
+      summary: 'Prepare your home before a wildfire approaches.',
+      explanation: 'Wildfire drills cover evacuation zones and defensible space.',
+      examples: ['Grass fire spreading toward homes'],
+      checklistSteps: [],
+      keyPoints: ['Know your evacuation zone.'],
+    );
+
+    await tester.pumpWidget(
+      buildScreen(AppState(), customTopic: noChecklistTopic),
+    );
+
+    expect(find.text('Open Drill Checklist'), findsNothing);
+    expect(find.text('Checklist coming soon'), findsOneWidget);
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Checklist coming soon'),
+    );
+    expect(button.onPressed, isNull);
+
+    await tester.tap(find.text('Checklist coming soon'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Drill Checklist'), findsNothing);
   });
 }
