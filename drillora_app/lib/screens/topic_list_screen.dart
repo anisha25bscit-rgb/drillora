@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
+import '../widgets/bookmark_button.dart';
 import 'topic_detail_screen.dart';
 
 class TopicListScreen extends StatefulWidget {
@@ -291,7 +292,6 @@ class _TopicCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final bookmarked = appState.isBookmarked(topicKey);
     final checklist = _checklistForTopic();
     final progress = {topicKey: checklist};
     final status = getTopicStatus(topicKey, progress);
@@ -327,25 +327,7 @@ class _TopicCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => appState.toggleBookmark(topicKey),
-                    icon: Icon(
-                      bookmarked
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      size: 26,
-                    ),
-                    color: bookmarked
-                        ? AppColors.warning
-                        : AppColors.textSecondary,
-                    tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark topic',
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 40,
-                      height: 40,
-                    ),
-                  ),
+                  BookmarkButton(appState: appState, topicKey: topicKey),
                 ],
               ),
               const SizedBox(height: 8),

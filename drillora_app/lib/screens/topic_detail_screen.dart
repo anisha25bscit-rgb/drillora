@@ -5,6 +5,7 @@ import '../data/sample_topics.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 import 'checklist_screen.dart';
 import 'reference_screen.dart';
 
@@ -76,8 +77,6 @@ class TopicDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        final bookmarked = appState.isBookmarked(key);
-
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -87,17 +86,7 @@ class TopicDetailScreen extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             actions: [
-              IconButton(
-                onPressed: () => appState.toggleBookmark(key),
-                icon: Icon(
-                  bookmarked ? Icons.star_rounded : Icons.star_border_rounded,
-                  size: 28,
-                ),
-                color: bookmarked
-                    ? AppColors.warning
-                    : AppColors.textSecondary,
-                tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark topic',
-              ),
+              BookmarkButton(appState: appState, topicKey: key, iconSize: 28),
               const SizedBox(width: 4),
             ],
           ),
