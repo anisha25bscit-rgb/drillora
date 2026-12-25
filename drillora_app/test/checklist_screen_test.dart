@@ -91,11 +91,30 @@ void main() {
     expect(find.text('0/30 completed'), findsOneWidget);
   });
 
+  testWidgets('rapid double tap on a checkbox keeps it completed', (
+    WidgetTester tester,
+  ) async {
+    await useTallSurface(tester);
+    final appState = AppState();
+    await tester.pumpWidget(buildScreen(appState, perTopic: true));
+
+    final checkbox = find.byType(Checkbox).first;
+    await tester.tap(checkbox);
+    await tester.tap(checkbox);
+    await tester.pump();
+
+    expect(appState.checklistProgress[1]?['earthquake-1'], isTrue);
+    expect(find.text('1/5 completed'), findsOneWidget);
+    expect(find.text('In Progress'), findsOneWidget);
+  });
+
   testWidgets('Mark all completes every item and Reset clears them', (
     WidgetTester tester,
   ) async {
     await useTallSurface(tester);
     final appState = AppState();
+    var notifications = 0;
+    appState.addListener(() => notifications++);
     await tester.pumpWidget(buildScreen(appState));
 
     final resetFinder = find.widgetWithText(OutlinedButton, 'Reset');
@@ -106,6 +125,7 @@ void main() {
     await tester.tap(markAllFinder);
     await tester.pump();
 
+    expect(notifications, 1);
     expect(find.text('30/30 completed'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
     expect(tester.widget<OutlinedButton>(markAllFinder).onPressed, isNull);
@@ -123,6 +143,7 @@ void main() {
     await tester.tap(resetFinder);
     await tester.pump();
 
+    expect(notifications, 2);
     expect(find.text('0/30 completed'), findsOneWidget);
     expect(find.text('Not Started'), findsOneWidget);
     expect(tester.widget<OutlinedButton>(markAllFinder).onPressed, isNotNull);

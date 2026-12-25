@@ -1,3 +1,4 @@
+import 'package:drillora_app/state/app_state.dart';
 import 'package:drillora_app/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,5 +59,48 @@ void main() {
     expect(state.bookmarkedTopicIds, isEmpty);
     expect(state.checklistProgress[2], isNull);
     expect(state.checklistProgress[4], {'ok': true});
+  });
+
+  test('batch checklist reset persists and reloads as cleared', () async {
+    final state = await AppStorage.loadAppState();
+    var notifications = 0;
+    state.addListener(() => notifications++);
+    final completedItems = <({int topicKey, String itemId})>[
+      (topicKey: 1, itemId: 'earthquake-1'),
+      (topicKey: 1, itemId: 'earthquake-2'),
+    ];
+
+    state.setChecklistItems(completedItems, true);
+    expect(notifications, 1);
+    expect(state.getTopicProgress(1), 1.0);
+
+    state.setChecklistItems(completedItems, false);
+    expect(notifications, 2);
+    expect(state.getTopicProgress(1), 0);
+
+    final reloaded = await AppStorage.loadAppState();
+    expect(reloaded.isChecklistItemDone(1, 'earthquake-1'), isFalse);
+    expect(reloaded.isChecklistItemDone(1, 'earthquake-2'), isFalse);
+    expect(reloaded.getTopicProgress(1), 0);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString(AppStorage.checklistsKey),
+      '{"1":{"earthquake-1":false,"earthquake-2":false}}',
+    );
+  });
+
+  test('batch checklist update is a no-op when values are unchanged', () {
+    final state = AppState();
+    var notifications = 0;
+    state.addListener(() => notifications++);
+    final updates = <({int topicKey, String itemId})>[
+      (topicKey: 1, itemId: 'earthquake-1'),
+    ];
+
+    state.setChecklistItems(updates, true);
+    state.setChecklistItems(updates, true);
+
+    expect(notifications, 1);
+    expect(state.getTopicProgress(1), 1.0);
   });
 }

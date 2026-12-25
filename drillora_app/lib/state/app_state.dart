@@ -39,6 +39,29 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setChecklistItems(
+    Iterable<({int topicKey, String itemId})> items,
+    bool isDone,
+  ) {
+    var changed = false;
+    for (final item in items) {
+      if (checklistProgress[item.topicKey]?[item.itemId] == isDone) {
+        continue;
+      }
+      final topicProgress = checklistProgress.putIfAbsent(
+        item.topicKey,
+        () => <String, bool>{},
+      );
+      if (topicProgress[item.itemId] != isDone) {
+        topicProgress[item.itemId] = isDone;
+        changed = true;
+      }
+    }
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
   double getTopicProgress(int topicId) {
     final topicProgress = checklistProgress[topicId];
     if (topicProgress == null || topicProgress.isEmpty) {

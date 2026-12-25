@@ -9,6 +9,23 @@ class AppStorage {
 
   static const String bookmarksKey = 'drillora_bookmarks';
   static const String checklistsKey = 'drillora_checklists';
+  static Future<void>? _pendingWrite;
+
+  static Future<void> _enqueue(Future<void> Function() action) {
+    final previous = _pendingWrite;
+    final next = (previous ?? Future<void>.value()).then((_) async {
+      try {
+        await action();
+      } catch (_) {}
+    });
+    _pendingWrite = next;
+    next.whenComplete(() {
+      if (identical(_pendingWrite, next)) {
+        _pendingWrite = null;
+      }
+    });
+    return next;
+  }
 
   static Future<AppState> loadAppState() async {
     final state = AppState();
@@ -18,16 +35,24 @@ class AppStorage {
   }
 
   static Future<void> loadInto(AppState state) async {
-    final prefs = await SharedPreferences.getInstance();
-    final bookmarks = _decodeBookmarks(prefs.getString(bookmarksKey));
-    final checklists = _decodeChecklists(prefs.getString(checklistsKey));
+    try {
+      final pending = _pendingWrite;
+      if (pending != null) {
+        await pending;
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final bookmarks = _decodeBookmarks(prefs.getString(bookmarksKey));
+      final checklists = _decodeChecklists(
+        prefs.getString(checklistsKey),
+      );
 
-    state.bookmarkedTopicIds
-      ..clear()
-      ..addAll(bookmarks);
-    state.checklistProgress
-      ..clear()
-      ..addAll(checklists);
+      state.bookmarkedTopicIds
+        ..clear()
+        ..addAll(bookmarks);
+      state.checklistProgress
+        ..clear()
+        ..addAll(checklists);
+    } catch (_) {}
   }
 
   static void attach(AppState state) {
@@ -36,26 +61,54 @@ class AppStorage {
     });
   }
 
-  static Future<void> save(AppState state) async {
-    await saveBookmarks(state.bookmarkedTopicIds);
-    await saveChecklists(state.checklistProgress);
+  static Future<void> save(AppState state) {
+    final bookmarks = Set<int>.from(state.bookmarkedTopicIds);
+    final checklists = _snapshotChecklists(state.checklistProgress);
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(bookmarksKey, _encodeBookmarks(bookmarks));
+      await prefs.setString(checklistsKey, _encodeChecklists(checklists));
+    });
   }
 
-  static Future<void> saveBookmarks(Set<int> bookmarkedTopicIds) async {
-    final prefs = await SharedPreferences.getInstance();
-    final sorted = bookmarkedTopicIds.toList()..sort();
-    await prefs.setString(bookmarksKey, jsonEncode(sorted));
+  static Future<void> saveBookmarks(Set<int> bookmarkedTopicIds) {
+    final snapshot = Set<int>.from(bookmarkedTopicIds);
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(bookmarksKey, _encodeBookmarks(snapshot));
+    });
   }
 
   static Future<void> saveChecklists(
     Map<int, Map<String, bool>> checklistProgress,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
+  ) {
+    final snapshot = _snapshotChecklists(checklistProgress);
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(checklistsKey, _encodeChecklists(snapshot));
+    });
+  }
+
+  static Map<int, Map<String, bool>> _snapshotChecklists(
+    Map<int, Map<String, bool>> checklistProgress,
+  ) {
+    return {
+      for (final entry in checklistProgress.entries)
+        entry.key: Map<String, bool>.from(entry.value),
+    };
+  }
+
+  static String _encodeBookmarks(Set<int> bookmarkedTopicIds) {
+    final sorted = bookmarkedTopicIds.toList()..sort();
+    return jsonEncode(sorted);
+  }
+
+  static String _encodeChecklists(Map<int, Map<String, bool>> checklistProgress) {
     final encoded = <String, Map<String, bool>>{
       for (final entry in checklistProgress.entries)
         entry.key.toString(): entry.value,
     };
-    await prefs.setString(checklistsKey, jsonEncode(encoded));
+    return jsonEncode(encoded);
   }
 
   static Set<int> _decodeBookmarks(String? raw) {

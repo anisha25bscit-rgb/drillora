@@ -53,11 +53,32 @@ class ChecklistScreen extends StatelessWidget {
   }
 
   void _setEntriesDone(List<_ChecklistEntry> entries, bool isDone) {
+    final updates = <({int topicKey, String itemId})>[];
     for (final entry in entries) {
       if (_isDone(entry) != isDone) {
-        appState.setChecklistItem(entry.topicKey, entry.item.id, isDone);
+        updates.add((topicKey: entry.topicKey, itemId: entry.item.id));
       }
     }
+    if (updates.isNotEmpty) {
+      appState.setChecklistItems(updates, isDone);
+    }
+  }
+
+  Widget _buildItemTile(_ChecklistEntry entry, bool showTopicLabel) {
+    final isDone = _isDone(entry);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: _ChecklistItemTile(
+        label: entry.item.label,
+        topicTitle: showTopicLabel ? entry.topicTitle : null,
+        isDone: isDone,
+        onToggle: () => appState.setChecklistItem(
+          entry.topicKey,
+          entry.item.id,
+          !isDone,
+        ),
+      ),
+    );
   }
 
   @override
@@ -228,18 +249,7 @@ class ChecklistScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     for (final entry in groups[phase]!)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _ChecklistItemTile(
-                          label: entry.item.label,
-                          topicTitle: showTopicLabel ? entry.topicTitle : null,
-                          isDone: _isDone(entry),
-                          onToggle: () => appState.toggleChecklistItem(
-                            entry.topicKey,
-                            entry.item.id,
-                          ),
-                        ),
-                      ),
+                      _buildItemTile(entry, showTopicLabel),
                     const SizedBox(height: 12),
                   ],
                 if (entries.isEmpty)
