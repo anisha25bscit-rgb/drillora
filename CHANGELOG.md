@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [36e2c58] - 2026-12-25 19:59:18 IST
+
+- **Progression**: `d4a496b` --> `a8cd6ba` --> `36e2c58`
+- **Old Commit Hash**: `d4a496b` (changelog commit: `a8cd6ba`)
+- **New Commit Hash**: `36e2c58`
+- **Timestamp (IST)**: `2026-12-25 19:59:18 IST`
+- **Commit Message**: `feat: add progress indicators`
+
+### Progression Summary
+- Added shared StatusBadge with green Completed, orange In Progress, and grey Not Started styling.
+- Wired progress.dart status, percentage, and count helpers into TopicListScreen cards and TopicDetailScreen.
+- Added a Drill Progress card and status badge to the detail screen, updating live with checklist changes.
+- Added status color tests for list and detail; all 36 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the progress badge edits or their tests.
+
+---
+
 ## [d4a496b] - 2026-12-25 19:56:51 IST
 
 - **Progression**: `ebc81bd` --> `0ff2584` --> `d4a496b`
