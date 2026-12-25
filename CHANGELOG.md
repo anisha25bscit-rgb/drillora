@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [68ab82a] - 2026-12-25 19:15:31 IST
+
+- **Progression**: `55f20cc` --> `b26c20f` --> `68ab82a`
+- **Old Commit Hash**: `55f20cc` (changelog commit: `b26c20f`)
+- **New Commit Hash**: `68ab82a`
+- **Timestamp (IST)**: `2026-12-25 19:15:31 IST`
+- **Commit Message**: `feat: add sample disaster drill topics`
+
+### Progression Summary
+- Added drillora_app/lib/data/sample_topics.dart with six realistic disaster drill topics.
+- Covered Earthquake, Fire, Flood, Cyclone, Medical Emergency, and Evacuation Drill with unique ids.
+- Each topic includes a summary, explanation, 3 examples, 5 checklist steps, and 4 key points, spanning Before, During, and After phases.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of sample_topics.dart.
+
+---
+
 ## [55f20cc] - 2026-12-25 19:13:05 IST
 
 - **Progression**: `0bc95d4` --> `55f20cc`
