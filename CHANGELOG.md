@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6d2f534] - 2026-12-25 22:09:37 IST
+
+- **Progression**: `0da7d0c` --> `dc457bf` --> `6d2f534`
+- **Old Commit Hash**: `0da7d0c` (changelog commit: `dc457bf`)
+- **New Commit Hash**: `6d2f534`
+- **Timestamp (IST)**: `2026-12-25 22:09:37 IST`
+- **Commit Message**: `docs: add README and prompt usage report`
+
+### Progression Summary
+- Replaced the template drillora_app README with a Drillora overview, feature list, setup/run instructions for Chrome, project structure, persistence notes, and documentation links.
+- Added root PROMPT_USAGE_REPORT.md listing completed Prompts 1-23 with outcomes, primary commit hashes, and a verification snapshot.
+- Documented quota evidence limits: commit history, changelog entries, and test results are repo evidence, while platform quota must be checked in the AI service dashboard.
+- Re-ran flutter analyze clean and flutter test with all 55 tests passing.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the README or prompt usage report edits or their verification run.
+- Work was performed through local documentation edits, Flutter checks, and git operations with no GUI typing captured.
+
+---
+
 ## [0da7d0c] - 2026-12-25 22:06:37 IST
 
 - **Progression**: `e8acbd0` --> `cc9cde1` --> `0da7d0c`
