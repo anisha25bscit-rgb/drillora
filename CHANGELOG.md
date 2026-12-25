@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d74af00] - 2026-12-25 19:31:34 IST
+
+- **Progression**: `1e89d32` --> `e8d0aac` --> `d74af00`
+- **Old Commit Hash**: `1e89d32` (changelog commit: `e8d0aac`)
+- **New Commit Hash**: `d74af00`
+- **Timestamp (IST)**: `2026-12-25 19:31:34 IST`
+- **Commit Message**: `feat: add topic detail screen`
+
+### Progression Summary
+- Added TopicDetailScreen showing title, phase and category chips, summary, explanation, Examples, and Key Points.
+- Added an AppBar bookmark star toggle wired to AppState and a bottom Open Drill Checklist button.
+- The checklist button calls an optional callback or shows a placeholder snackbar until the checklist screen exists.
+- Added topic detail widget tests; all 19 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of topic_detail_screen.dart and its tests.
+
+---
+
 ## [1e89d32] - 2026-12-25 19:29:29 IST
 
 - **Progression**: `a90bb8f` --> `fc0fe25` --> `1e89d32`
