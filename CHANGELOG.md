@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [25c404e] - 2026-12-25 19:37:45 IST
+
+- **Progression**: `42d2ae4` --> `4ddbb2c` --> `25c404e`
+- **Old Commit Hash**: `42d2ae4` (changelog commit: `4ddbb2c`)
+- **New Commit Hash**: `25c404e`
+- **Timestamp (IST)**: `2026-12-25 19:37:45 IST`
+- **Commit Message**: `feat: add search and category filters`
+
+### Progression Summary
+- Added a search field and horizontal category filter chips to TopicListScreen.
+- Search matches title, summary, category, and phase case-insensitively and combines with the selected category.
+- Added a clear-search button and the No drills match your search empty state.
+- Added filter tests and updated existing list tests; all 25 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the search and category filter edits or their tests.
+
+---
+
 ## [42d2ae4] - 2026-12-25 19:34:26 IST
 
 - **Progression**: `d74af00` --> `a7696a0` --> `42d2ae4`
