@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2157f21] - 2026-12-25 22:26:13 IST
+
+- **Progression**: `6d2f534` --> `48a3d3f` --> `2157f21`
+- **Old Commit Hash**: `6d2f534` (changelog commit: `48a3d3f`)
+- **New Commit Hash**: `2157f21`
+- **Timestamp (IST)**: `2026-12-25 22:26:13 IST`
+- **Commit Message**: `chore: final apk build instructions and cleanup`
+
+### Progression Summary
+- Built the Drillora release APK (33,542,515 bytes / 32.0 MB, SHA-256 B6D276DB8A714791A4A6972B0EA72AEF9F3F514335934A27681524066FBE754F) and copied it locally to apk/Drillora-1.0.0.apk.
+- Gitignored local apk/*.apk and apk/*.aab binaries so only apk/README.md remains tracked, and documented Android cmdline-tools setup, APK build/copy/install, signing caveat, and Git push steps in apk/README.md and drillora_app/README.md.
+- Finalized PROMPT_USAGE_REPORT.md with Prompt 24 evidence and updated Prompt 23's primary commit hash.
+- Re-ran flutter analyze clean and flutter test with all 55 tests passing.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It records only the Windows lock screen and VS Code Drillora window title, with no keystrokes for this build.
+- No newer log captures the SDK path adjustment, APK build, docs updates, or verification runs.
+- Work was completed through local Gradle/Flutter commands, documentation edits, and git operations.
+
+---
+
 ## [6d2f534] - 2026-12-25 22:09:37 IST
 
 - **Progression**: `0da7d0c` --> `dc457bf` --> `6d2f534`
