@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [42d2ae4] - 2026-12-25 19:34:26 IST
+
+- **Progression**: `d74af00` --> `a7696a0` --> `42d2ae4`
+- **Old Commit Hash**: `d74af00` (changelog commit: `a7696a0`)
+- **New Commit Hash**: `42d2ae4`
+- **Timestamp (IST)**: `2026-12-25 19:34:26 IST`
+- **Commit Message**: `feat: wire screen navigation`
+
+### Progression Summary
+- Wired MaterialPageRoute navigation from Welcome to TopicList, TopicDetail, and a new ChecklistScreen, with SafeArea layouts and AppBar back buttons.
+- Added ChecklistScreen with per-topic checklist items, checkboxes backed by AppState, and live progress status and bar.
+- main.dart now loads persisted AppState on startup through AppStorage and shares it across screens.
+- Added end-to-end navigation tests and updated screen tests; all 20 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of checklist_screen.dart and the navigation wiring changes.
+
+---
+
 ## [d74af00] - 2026-12-25 19:31:34 IST
 
 - **Progression**: `1e89d32` --> `e8d0aac` --> `d74af00`
