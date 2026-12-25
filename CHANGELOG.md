@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [def8b9e] - 2026-12-25 19:20:32 IST
+
+- **Progression**: `6afc2a0` --> `a9f3708` --> `def8b9e`
+- **Old Commit Hash**: `6afc2a0` (changelog commit: `a9f3708`)
+- **New Commit Hash**: `def8b9e`
+- **Timestamp (IST)**: `2026-12-25 19:20:32 IST`
+- **Commit Message**: `feat: persist bookmarks and checklist progress`
+
+### Progression Summary
+- Added AppStorage in drillora_app/lib/utils/storage.dart using shared_preferences keys drillora_bookmarks and drillora_checklists.
+- Loads saved bookmarks and checklist progress on startup and saves on every state change.
+- Decoders safely ignore missing, corrupt, or malformed data and fall back to empty state.
+- Added storage tests for empty, stored, saved-on-change, and corrupt data; all five tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of storage.dart and storage_test.dart.
+
+---
+
 ## [6afc2a0] - 2026-12-25 19:18:44 IST
 
 - **Progression**: `ea350c0` --> `ae38be9` --> `6afc2a0`
