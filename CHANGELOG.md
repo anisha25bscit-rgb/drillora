@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb8df49] - 2026-12-25 19:22:23 IST
+
+- **Progression**: `def8b9e` --> `23949f0` --> `bb8df49`
+- **Old Commit Hash**: `def8b9e` (changelog commit: `23949f0`)
+- **New Commit Hash**: `bb8df49`
+- **Timestamp (IST)**: `2026-12-25 19:22:23 IST`
+- **Commit Message**: `feat: add progress utility functions`
+
+### Progression Summary
+- Added drillora_app/lib/utils/progress.dart with pure progress helper functions.
+- Implemented getCompletedCount, getTotalCount, getCompletionPercentage, formatProgress, and getTopicStatus.
+- Status returns Not Started, In Progress, or Completed, and percentage spans 0 to 100.
+- Added progress tests for empty, untouched, partial, complete, and multi-topic cases; all 10 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of progress.dart and progress_test.dart.
+
+---
+
 ## [def8b9e] - 2026-12-25 19:20:32 IST
 
 - **Progression**: `6afc2a0` --> `a9f3708` --> `def8b9e`
