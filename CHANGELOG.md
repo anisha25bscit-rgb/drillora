@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0517c46] - 2026-12-25 22:00:58 IST
+
+- **Progression**: `e2e9590` --> `cb02e67` --> `0517c46`
+- **Old Commit Hash**: `e2e9590` (changelog commit: `cb02e67`)
+- **New Commit Hash**: `0517c46`
+- **Timestamp (IST)**: `2026-12-25 22:00:58 IST`
+- **Commit Message**: `fix: resolve top 3 bugs`
+
+### Progression Summary
+- Hardened SharedPreferences reads and writes so storage failures no longer block startup or surface as unhandled async errors.
+- Added atomic batch checklist updates plus serialized snapshot writes so Mark all/Reset emit one notification and stale in-flight saves cannot overwrite reset progress.
+- Made checkbox taps idempotent from rendered state so rapid double taps cannot undo a completion.
+- Added double-tap, single-notification, and batch-reset persistence tests; all 51 tests pass and flutter analyze is clean.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the bug review, storage queue edits, or their tests.
+- Work was performed through local Flutter analyze/test and git operations with no GUI typing captured.
+
+---
+
 ## [e2e9590] - 2026-12-25 21:47:34 IST
 
 - **Progression**: `24d305b` --> `9e06ea0` --> `e2e9590`
