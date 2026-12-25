@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1e89d32] - 2026-12-25 19:29:29 IST
+
+- **Progression**: `a90bb8f` --> `fc0fe25` --> `1e89d32`
+- **Old Commit Hash**: `a90bb8f` (changelog commit: `fc0fe25`)
+- **New Commit Hash**: `1e89d32`
+- **Timestamp (IST)**: `2026-12-25 19:29:29 IST`
+- **Commit Message**: `feat: add topic list screen`
+
+### Progression Summary
+- Added TopicListScreen built with ListView.builder and themed topic cards.
+- Each card shows the title, Before/During/After phase badge, category, summary, bookmark star, and progress badge with progress bar.
+- Cards read bookmarks and checklist progress from AppState and rebuild through ListenableBuilder.
+- Added topic list widget tests for rendering, bookmark taps, progress updates, and card taps; all 15 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of topic_list_screen.dart and its tests.
+
+---
+
 ## [a90bb8f] - 2026-12-25 19:26:38 IST
 
 - **Progression**: `bb8df49` --> `07324ae` --> `a90bb8f`
