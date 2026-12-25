@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0da7d0c] - 2026-12-25 22:06:37 IST
+
+- **Progression**: `e8acbd0` --> `cc9cde1` --> `0da7d0c`
+- **Old Commit Hash**: `e8acbd0` (changelog commit: `cc9cde1`)
+- **New Commit Hash**: `0da7d0c`
+- **Timestamp (IST)**: `2026-12-25 22:06:37 IST`
+- **Commit Message**: `feat: integrate app state and final flow`
+
+### Progression Summary
+- Verified main.dart initializes the binding, awaits AppStorage.loadAppState before runApp, and passes one AppState through Welcome, list, detail, checklist, and bookmark widgets.
+- Added an end-to-end app_flow_test covering preloaded saved data, list summary counts, detail, Quick Reference, checklist toggling, and bookmark sync between detail and list.
+- Reloaded AppStorage to confirm persistence and pumped a fresh DrilloraApp to verify saved bookmarks and checklist progress appear before interaction.
+- Ran flutter analyze clean and flutter test with all 55 tests passing.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the final integration test or Flutter test run.
+- Work was performed through local test and git operations with no GUI typing captured.
+
+---
+
 ## [e8acbd0] - 2026-12-25 22:03:17 IST
 
 - **Progression**: `0517c46` --> `379cc63` --> `e8acbd0`
