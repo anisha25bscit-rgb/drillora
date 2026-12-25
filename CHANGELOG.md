@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [27ebe08] - 2026-12-25 19:50:20 IST
+
+- **Progression**: `ad4a0f8` --> `45f4cc7` --> `27ebe08`
+- **Old Commit Hash**: `ad4a0f8` (changelog commit: `45f4cc7`)
+- **New Commit Hash**: `27ebe08`
+- **Timestamp (IST)**: `2026-12-25 19:50:20 IST`
+- **Commit Message**: `feat: wire checklist from topic detail`
+
+### Progression Summary
+- TopicDetailScreen now checks whether checklist items exist for the topic before enabling navigation.
+- When items exist, "Open Drill Checklist" pushes ChecklistScreen with the topic and its resolved key.
+- When no checklist exists, a disabled "Checklist coming soon" button is shown instead.
+- Added a widget test for the disabled coming-soon state; all 30 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the topic detail checklist wiring or its test.
+
+---
+
 ## [ad4a0f8] - 2026-12-25 19:47:51 IST
 
 - **Progression**: `25c404e` --> `df78361` --> `ad4a0f8`
