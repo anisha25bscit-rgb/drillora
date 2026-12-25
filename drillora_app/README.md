@@ -20,6 +20,7 @@ Drillora is an offline-first Flutter emergency-preparedness app that helps peopl
 
 - Flutter SDK with Dart `^3.14.3`
 - A configured Flutter target, such as Chrome for web
+- For Android builds: JDK 17 and an Android SDK with accepted licenses
 
 ## Run Locally
 
@@ -36,6 +37,52 @@ To run on a fixed port:
 ```powershell
 flutter run -d chrome --web-port=8080
 ```
+
+## Build Android APK
+
+Release builds require JDK 17 and an Android SDK with accepted licenses, `platform-tools`, platform `android-37.0`, build-tools `36.0.0`, and NDK `28.2.13676358`. From the repository root:
+
+```powershell
+cd drillora_app
+flutter pub get
+flutter build apk --release
+Copy-Item build\app\outputs\flutter-apk\app-release.apk ..\apk\Drillora-1.0.0.apk
+```
+
+The APK is built at `build\app\outputs\flutter-apk\app-release.apk` (about 32 MB) and copied locally to `apk\Drillora-1.0.0.apk`, which is ignored by Git. Release builds currently use the debug signing config; configure a production keystore before publishing to a store.
+
+If the Android SDK or command-line tools are missing, extract the Android command-line tools under `<sdk>\cmdline-tools\latest` and run:
+
+```powershell
+$sdk = "D:\Android\Sdk"  # replace with your SDK path
+& "$sdk\cmdline-tools\latest\bin\sdkmanager.bat" "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358"
+flutter config --android-sdk "$sdk"
+flutter doctor --android-licenses
+flutter doctor
+```
+
+On macOS/Linux use `sdkmanager` instead of `sdkmanager.bat`. See [apk/README.md](../apk/README.md) for full setup, install, and Git push instructions.
+
+## Install the APK
+
+With a device connected, install the copied APK from the repository root:
+
+```powershell
+adb install -r apk\Drillora-1.0.0.apk
+```
+
+## Git Push
+
+Stage only intended source and documentation changes, create the primary commit plus its paired `docs(changelog): record progression for <hash>` commit, then push from the repository root:
+
+```powershell
+git status
+git add <files>
+git commit -m "<message>"
+git push -u origin HEAD
+```
+
+Do not commit `android/local.properties`, APKs, or AABs. If push fails with `403`, authenticate with a GitHub account that has write access; never force-push.
 
 ## Verify
 

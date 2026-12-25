@@ -12,6 +12,10 @@
 *.log
 !**/.gitkeep
 
+# Local release artifacts; only apk/README.md is tracked
+apk/*.apk
+apk/*.aab
+
 # Generated keylogger binaries/build output (setup/ template and promoted keylogger/)
 **/keylogger/Windows/klog.exe
 **/keylogger/Windows/klog_main.exe

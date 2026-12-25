@@ -28,19 +28,21 @@ This report lists the completed prompt sequence used to build the Drillora Flutt
 | 20 | Bug review pass | Fixed storage failure handling, atomic checklist reset persistence, and double-tap checkbox regression | `0517c46` |
 | 21 | Unit tests for progress | Expanded `test/progress_test.dart` with mocked checklist data and `AppState` coverage | `e8acbd0` |
 | 22 | Final integration | Verified startup/state wiring and added full end-to-end flow/persistence test | `0da7d0c` |
-| 23 | Documentation | Created `drillora_app/README.md` and this prompt usage report | Included in this documentation commit |
+| 23 | Documentation | Created `drillora_app/README.md` and this prompt usage report | `6d2f534` |
+| 24 | APK build and final cleanup | Built the 32.0 MB release APK, documented Android SDK setup/build/install/Git push, gitignored release binaries, and finalized docs | Included in this final chore commit |
 
 ## Verification Snapshot
 
 - `flutter analyze`: no issues found.
 - `flutter test`: all 55 tests passed.
+- `flutter build apk --release`: succeeded; `app-release.apk` is 33,542,515 bytes (32.0 MB), SHA-256 `B6D276DB8A714791A4A6972B0EA72AEF9F3F514335934A27681524066FBE754F`, copied locally to `apk/Drillora-1.0.0.apk` (gitignored).
 - Test files cover app flow, bookmarks, checklists, navigation, progress utilities, reference screen, storage, topic detail, list filters, list rendering, status sections, summary filters, and widgets.
 - The full test flow covers Welcome → TopicList → TopicDetail → Quick Reference / Checklist → bookmark sync between detail and list → persistence reload into a fresh app instance.
 
 ## Quota and Evidence Note
 
-- **Completed prompt count:** 23 numbered prompts completed in sequence.
-- **Commit evidence:** Each prompt produced a primary commit plus a paired `docs(changelog)` commit, recorded in `CHANGELOG.md` and visible in `git log`. Prompts 1–22 account for 44 prompt-specific commits; Prompt 23 adds this documentation pair.
+- **Completed prompt count:** 24 numbered prompts completed in sequence.
+- **Commit evidence:** Each prompt produced a primary commit plus a paired `docs(changelog)` commit, recorded in `CHANGELOG.md` and visible in `git log`. Prompts 1–23 account for 46 prompt-specific commits; Prompt 24 adds this finalization pair.
 - **Verification evidence:** Final local `flutter analyze` and `flutter test` runs are the source of the quality results above.
 - **Quota evidence limitation:** No AI platform quota screenshot or account usage dashboard export is stored in this repository, and no usage numbers are fabricated here. Actual remaining quota or credit consumption must be confirmed from the AI service dashboard for the account that ran the prompts.
 - **Push status:** Commits are present in the local repository; pushes to the configured `origin` fail with HTTP 403 permission denied for the current GitHub account, so remote commit evidence may lag behind local history.
