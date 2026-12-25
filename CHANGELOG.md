@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a90bb8f] - 2026-12-25 19:26:38 IST
+
+- **Progression**: `bb8df49` --> `07324ae` --> `a90bb8f`
+- **Old Commit Hash**: `bb8df49` (changelog commit: `07324ae`)
+- **New Commit Hash**: `a90bb8f`
+- **Timestamp (IST)**: `2026-12-25 19:26:38 IST`
+- **Commit Message**: `feat: add welcome screen`
+
+### Progression Summary
+- Added WelcomeScreen with Drillora branding, tagline, emergency shield icon, phase badges, and Explore Drills button.
+- Wired main.dart to render DrilloraApp with AppTheme and WelcomeScreen as the home screen.
+- Explore Drills currently shows a placeholder snackbar until the drill library screen is added.
+- Replaced the counter smoke test with welcome screen tests; all 11 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of welcome_screen.dart, main.dart, or widget_test.dart.
+
+---
+
 ## [bb8df49] - 2026-12-25 19:22:23 IST
 
 - **Progression**: `def8b9e` --> `23949f0` --> `bb8df49`
