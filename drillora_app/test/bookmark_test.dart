@@ -43,13 +43,13 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
 
-    expect(appState.isBookmarked(1), isTrue);
+    expect(appState.isBookmarked(4), isTrue);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppStorage.bookmarksKey), '[1]');
+    expect(prefs.getString(AppStorage.bookmarksKey), '[4]');
 
     final reloaded = await AppStorage.loadAppState();
-    expect(reloaded.isBookmarked(1), isTrue);
+    expect(reloaded.isBookmarked(4), isTrue);
   });
 
   testWidgets('bookmark toggle on topic detail persists and restores state', (

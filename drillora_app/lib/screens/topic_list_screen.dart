@@ -66,6 +66,44 @@ class _TopicListScreenState extends State<TopicListScreen> {
     setState(() {});
   }
 
+  int _topicKeyFor(DrillTopic topic) {
+    final sampleIndex = sampleTopics.indexWhere((item) => item.id == topic.id);
+    if (sampleIndex >= 0) {
+      return sampleIndex + 1;
+    }
+    final index = widget.topics.indexOf(topic);
+    return (index >= 0 ? index : 0) + 1;
+  }
+
+  List<_TopicSection> _groupTopics(List<DrillTopic> topics) {
+    final grouped = <String, List<DrillTopic>>{
+      'In Progress': <DrillTopic>[],
+      'Not Started': <DrillTopic>[],
+      'Completed': <DrillTopic>[],
+    };
+    for (final topic in topics) {
+      final key = _topicKeyFor(topic);
+      final progress = {
+        key: _checklistForTopic(topic, key, widget.appState),
+      };
+      grouped[getTopicStatus(key, progress)]!.add(topic);
+    }
+
+    final sections = <_TopicSection>[];
+    for (final status in const ['In Progress', 'Not Started', 'Completed']) {
+      final items = grouped[status]!;
+      if (items.isEmpty) {
+        continue;
+      }
+      items.sort((a, b) {
+        final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
+      });
+      sections.add(_TopicSection(status: status, topics: items));
+    }
+    return sections;
+  }
+
   @override
   Widget build(BuildContext context) {
     final categories = _categories;
@@ -138,37 +176,48 @@ class _TopicListScreenState extends State<TopicListScreen> {
                   : ListenableBuilder(
                       listenable: widget.appState,
                       builder: (context, _) {
-                        return ListView.builder(
+                        final sections = _groupTopics(filteredTopics);
+                        return ListView(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          itemCount: filteredTopics.length,
-                          itemBuilder: (context, index) {
-                            final topic = filteredTopics[index];
-                            final topicKey = _topicKeyFor(topic, index);
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _TopicCard(
-                                topic: topic,
-                                topicKey: topicKey,
-                                appState: widget.appState,
-                                onTap: () {
-                                  final callback = widget.onTopicTap;
-                                  if (callback != null) {
-                                    callback(topic);
-                                    return;
-                                  }
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => TopicDetailScreen(
-                                        topic: topic,
-                                        appState: widget.appState,
-                                        topicKey: topicKey,
-                                      ),
-                                    ),
-                                  );
-                                },
+                          children: [
+                            for (var sectionIndex = 0;
+                                sectionIndex < sections.length;
+                                sectionIndex++) ...[
+                              if (sectionIndex > 0)
+                                const SizedBox(height: 12),
+                              _SectionHeader(
+                                status: sections[sectionIndex].status,
+                                count: sections[sectionIndex].topics.length,
                               ),
-                            );
-                          },
+                              const SizedBox(height: 10),
+                              for (final topic
+                                  in sections[sectionIndex].topics)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _TopicCard(
+                                    topic: topic,
+                                    topicKey: _topicKeyFor(topic),
+                                    appState: widget.appState,
+                                    onTap: () {
+                                      final callback = widget.onTopicTap;
+                                      if (callback != null) {
+                                        callback(topic);
+                                        return;
+                                      }
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => TopicDetailScreen(
+                                            topic: topic,
+                                            appState: widget.appState,
+                                            topicKey: _topicKeyFor(topic),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ],
                         );
                       },
                     ),
@@ -180,9 +229,57 @@ class _TopicListScreenState extends State<TopicListScreen> {
   }
 }
 
-int _topicKeyFor(DrillTopic topic, int index) {
-  final sampleIndex = sampleTopics.indexWhere((item) => item.id == topic.id);
-  return (sampleIndex >= 0 ? sampleIndex : index) + 1;
+Map<String, bool> _checklistForTopic(
+  DrillTopic topic,
+  int topicKey,
+  AppState appState,
+) {
+  final saved = appState.checklistProgress[topicKey] ?? const <String, bool>{};
+  return {
+    for (final item in sampleChecklists)
+      if (item.topicId == topic.id) item.id: saved[item.id] ?? item.isDone,
+  };
+}
+
+class _TopicSection {
+  const _TopicSection({required this.status, required this.topics});
+
+  final String status;
+  final List<DrillTopic> topics;
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.status, required this.count});
+
+  final String status;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = progressStatusColor(status);
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '$status ($count)',
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Container(height: 1, color: AppColors.border)),
+      ],
+    );
+  }
 }
 
 class _CategoryChip extends StatelessWidget {
@@ -281,19 +378,10 @@ class _TopicCard extends StatelessWidget {
   final AppState appState;
   final VoidCallback? onTap;
 
-  Map<String, bool> _checklistForTopic() {
-    final saved =
-        appState.checklistProgress[topicKey] ?? const <String, bool>{};
-    return {
-      for (final item in sampleChecklists)
-        if (item.topicId == topic.id) item.id: saved[item.id] ?? item.isDone,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final checklist = _checklistForTopic();
+    final checklist = _checklistForTopic(topic, topicKey, appState);
     final progress = {topicKey: checklist};
     final status = getTopicStatus(topicKey, progress);
     final percentage = getCompletionPercentage(topicKey, progress);

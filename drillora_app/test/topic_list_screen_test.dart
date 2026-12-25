@@ -5,6 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  void useTallSurface(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
   Widget buildScreen(AppState appState, {ValueChanged<String>? onTopicTap}) {
     return MaterialApp(
       theme: AppTheme.darkTheme,
@@ -18,10 +25,7 @@ void main() {
   testWidgets('renders topic cards with phase, category, summary and status', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(1000, 2200);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    useTallSurface(tester);
 
     final appState = AppState();
     await tester.pumpWidget(buildScreen(appState));
@@ -58,25 +62,27 @@ void main() {
   testWidgets('toggles the bookmark star from the card', (
     WidgetTester tester,
   ) async {
+    useTallSurface(tester);
     final appState = AppState();
     await tester.pumpWidget(buildScreen(appState));
 
-    expect(appState.isBookmarked(1), isFalse);
+    expect(appState.isBookmarked(4), isFalse);
     await tester.tap(find.byIcon(Icons.star_border_rounded).first);
     await tester.pump();
 
-    expect(appState.isBookmarked(1), isTrue);
+    expect(appState.isBookmarked(4), isTrue);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.star_rounded));
     await tester.pump();
 
-    expect(appState.isBookmarked(1), isFalse);
+    expect(appState.isBookmarked(4), isFalse);
   });
 
   testWidgets('progress badge updates when checklist items are done', (
     WidgetTester tester,
   ) async {
+    useTallSurface(tester);
     final appState = AppState();
     await tester.pumpWidget(buildScreen(appState));
 
@@ -115,6 +121,7 @@ void main() {
   testWidgets('calls onTopicTap when a card is tapped', (
     WidgetTester tester,
   ) async {
+    useTallSurface(tester);
     String? tappedTopicId;
     await tester.pumpWidget(
       buildScreen(AppState(), onTopicTap: (id) => tappedTopicId = id),
