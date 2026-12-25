@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ebc81bd] - 2026-12-25 19:53:04 IST
+
+- **Progression**: `27ebe08` --> `594d76d` --> `ebc81bd`
+- **Old Commit Hash**: `27ebe08` (changelog commit: `594d76d`)
+- **New Commit Hash**: `ebc81bd`
+- **Timestamp (IST)**: `2026-12-25 19:53:04 IST`
+- **Commit Message**: `feat: add quick reference screen`
+
+### Progression Summary
+- Added ReferenceScreen as a compact Quick Reference view with a Phase Summary card and scannable numbered Key Points.
+- ReferenceScreen deliberately omits Explanation, Examples, and checklist steps.
+- Wired a Quick Reference button in TopicDetailScreen that opens the new screen, with an optional onOpenReference callback.
+- Added reference screen and navigation tests; all 33 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the quick reference screen edits or their tests.
+
+---
+
 ## [27ebe08] - 2026-12-25 19:50:20 IST
 
 - **Progression**: `ad4a0f8` --> `45f4cc7` --> `27ebe08`
