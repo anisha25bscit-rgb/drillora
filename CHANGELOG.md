@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6afc2a0] - 2026-12-25 19:18:44 IST
+
+- **Progression**: `ea350c0` --> `ae38be9` --> `6afc2a0`
+- **Old Commit Hash**: `ea350c0` (changelog commit: `ae38be9`)
+- **New Commit Hash**: `6afc2a0`
+- **Timestamp (IST)**: `2026-12-25 19:18:44 IST`
+- **Commit Message**: `feat: add app state for bookmarks and checklist progress`
+
+### Progression Summary
+- Added drillora_app/lib/state/app_state.dart with an AppState ChangeNotifier.
+- Implemented bookmarkedTopicIds and checklistProgress collections with bookmark and checklist toggle methods.
+- Added isBookmarked, isChecklistItemDone, and getTopicProgress helpers that notify listeners on updates.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the creation or commit of app_state.dart.
+
+---
+
 ## [ea350c0] - 2026-12-25 19:17:15 IST
 
 - **Progression**: `68ab82a` --> `94d4179` --> `ea350c0`
