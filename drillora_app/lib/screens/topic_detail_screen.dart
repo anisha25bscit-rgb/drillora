@@ -5,7 +5,9 @@ import '../data/sample_topics.dart';
 import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/status_badge.dart';
 import 'checklist_screen.dart';
 import 'reference_screen.dart';
 
@@ -36,6 +38,14 @@ class TopicDetailScreen extends StatelessWidget {
 
   bool _hasChecklist() {
     return sampleChecklists.any((item) => item.topicId == topic.id);
+  }
+
+  Map<String, bool> _checklistForTopic(int key) {
+    final saved = appState.checklistProgress[key] ?? const <String, bool>{};
+    return {
+      for (final item in sampleChecklists)
+        if (item.topicId == topic.id) item.id: saved[item.id] ?? item.isDone,
+    };
   }
 
   void _handleOpenReference(BuildContext context) {
@@ -77,6 +87,13 @@ class TopicDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
+        final progressMap = <int, Map<String, bool>>{
+          key: _checklistForTopic(key),
+        };
+        final status = getTopicStatus(key, progressMap);
+        final percentage = getCompletionPercentage(key, progressMap);
+        final statusColor = progressStatusColor(status);
+
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -102,6 +119,7 @@ class TopicDetailScreen extends StatelessWidget {
                   children: [
                     _PhaseBadge(phase: topic.phase),
                     _CategoryChip(category: topic.category),
+                    StatusBadge(status: status),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -122,6 +140,53 @@ class TopicDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       height: 1.45,
                     ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Drill Progress',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            formatProgress(key, progressMap),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: (percentage / 100).clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: AppColors.surfaceElevated,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 26),

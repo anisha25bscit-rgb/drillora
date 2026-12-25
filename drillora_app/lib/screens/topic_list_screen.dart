@@ -7,6 +7,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/status_badge.dart';
 import 'topic_detail_screen.dart';
 
 class TopicListScreen extends StatefulWidget {
@@ -296,11 +297,7 @@ class _TopicCard extends StatelessWidget {
     final progress = {topicKey: checklist};
     final status = getTopicStatus(topicKey, progress);
     final percentage = getCompletionPercentage(topicKey, progress);
-    final statusColor = switch (status) {
-      'Completed' => AppColors.safe,
-      'In Progress' => AppColors.warning,
-      _ => AppColors.textSecondary,
-    };
+    final statusColor = progressStatusColor(status);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -351,7 +348,7 @@ class _TopicCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  _ProgressBadge(status: status, color: statusColor),
+                  StatusBadge(status: status),
                   const Spacer(),
                   Text(
                     formatProgress(topicKey, progress),
@@ -415,28 +412,4 @@ class _PhaseBadge extends StatelessWidget {
   }
 }
 
-class _ProgressBadge extends StatelessWidget {
-  const _ProgressBadge({required this.status, required this.color});
 
-  final String status;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        status,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
-        ),
-      ),
-    );
-  }
-}

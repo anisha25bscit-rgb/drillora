@@ -99,6 +99,37 @@ void main() {
     );
   });
 
+  testWidgets('progress badge follows checklist status with colors', (
+    WidgetTester tester,
+  ) async {
+    final appState = AppState();
+    await tester.pumpWidget(buildScreen(appState));
+
+    Color? statusColor(String label) {
+      return tester.widget<Text>(find.text(label)).style?.color;
+    }
+
+    expect(find.text('Not Started'), findsOneWidget);
+    expect(statusColor('Not Started'), AppColors.textSecondary);
+    expect(find.text('0/5 completed'), findsOneWidget);
+
+    appState.toggleChecklistItem(1, 'earthquake-1');
+    await tester.pump();
+
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(statusColor('In Progress'), AppColors.warning);
+    expect(find.text('1/5 completed'), findsOneWidget);
+
+    for (var index = 2; index <= 5; index++) {
+      appState.toggleChecklistItem(1, 'earthquake-$index');
+    }
+    await tester.pump();
+
+    expect(find.text('Completed'), findsOneWidget);
+    expect(statusColor('Completed'), AppColors.safe);
+    expect(find.text('5/5 completed'), findsOneWidget);
+  });
+
   testWidgets('shows disabled Checklist coming soon when no checklist exists', (
     WidgetTester tester,
   ) async {

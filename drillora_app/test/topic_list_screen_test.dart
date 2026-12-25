@@ -80,10 +80,18 @@ void main() {
     final appState = AppState();
     await tester.pumpWidget(buildScreen(appState));
 
+    expect(
+      tester.widget<Text>(find.text('Not Started').first).style?.color,
+      AppColors.textSecondary,
+    );
     appState.toggleChecklistItem(1, 'earthquake-1');
     await tester.pump();
 
     expect(find.text('In Progress'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('In Progress')).style?.color,
+      AppColors.warning,
+    );
     expect(find.text('1/5 completed'), findsOneWidget);
 
     for (final itemId in [
@@ -97,6 +105,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Completed'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Completed')).style?.color,
+      AppColors.safe,
+    );
     expect(find.text('5/5 completed'), findsOneWidget);
   });
 
