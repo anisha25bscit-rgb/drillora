@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ad4a0f8] - 2026-12-25 19:47:51 IST
+
+- **Progression**: `25c404e` --> `df78361` --> `ad4a0f8`
+- **Old Commit Hash**: `25c404e` (changelog commit: `df78361`)
+- **New Commit Hash**: `ad4a0f8`
+- **Timestamp (IST)**: `2026-12-25 19:47:51 IST`
+- **Commit Message**: `feat: add interactive drill checklist screen`
+
+### Progression Summary
+- Upgraded ChecklistScreen with grouped Before, During, and After phase sections and per-phase completion counts.
+- Added a progress summary card with status pill, X/Y completed text, progress bar, and Mark all / Reset actions.
+- Enforced 48x48 checkbox tap targets, row tap toggling, strike-through completed labels, and added AppState.setChecklistItem.
+- Added checklist_screen_test.dart covering grouping, toggling, and bulk actions; all 29 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the checklist UI rewrite or its tests.
+
+---
+
 ## [25c404e] - 2026-12-25 19:37:45 IST
 
 - **Progression**: `42d2ae4` --> `4ddbb2c` --> `25c404e`
