@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d4a496b] - 2026-12-25 19:56:51 IST
+
+- **Progression**: `ebc81bd` --> `0ff2584` --> `d4a496b`
+- **Old Commit Hash**: `ebc81bd` (changelog commit: `0ff2584`)
+- **New Commit Hash**: `d4a496b`
+- **Timestamp (IST)**: `2026-12-25 19:56:51 IST`
+- **Commit Message**: `feat: add bookmark toggle UI`
+
+### Progression Summary
+- Added a reusable BookmarkButton with a 44x44 tap target, amber filled star, outline star, and bookmark tooltips.
+- Wired BookmarkButton on TopicListScreen cards and TopicDetailScreen's AppBar, both toggling AppState bookmarks.
+- Verified bookmark changes persist through AppStorage to SharedPreferences and restore after reload.
+- Added bookmark persistence tests; all 35 tests pass.
+
+### Keylogger Report
+- Latest keylog remains setup/keylogger/Windows/logs/2026-12-24__21-56-04.log (146 bytes), written before this session.
+- It only shows lock screen and VS Code window titles with no keystrokes for this change.
+- No newer log captures the bookmark UI edits or their tests.
+
+---
+
 ## [ebc81bd] - 2026-12-25 19:53:04 IST
 
 - **Progression**: `27ebe08` --> `594d76d` --> `ebc81bd`
