@@ -76,7 +76,7 @@ class ChecklistScreen extends StatelessWidget {
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
     );
 
     return Scaffold(
@@ -133,12 +133,18 @@ class ChecklistScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(
+                      color: allDone
+                          ? AppColors.safe.withValues(alpha: 0.45)
+                          : AppColors.border,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,14 +163,24 @@ class ChecklistScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: (percentage / 100).clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor: AppColors.surfaceElevated,
-                          color: statusColor,
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: (percentage / 100).clamp(0.0, 1.0),
                         ),
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: value,
+                              minHeight: 8,
+                              backgroundColor: AppColors.surfaceElevated,
+                              color: statusColor,
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 14),
                       Row(
@@ -276,18 +292,26 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final textTheme = Theme.of(context).textTheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
+      child: AnimatedDefaultTextStyle(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        style:
+            textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ) ??
+            TextStyle(color: color, fontWeight: FontWeight.w700),
+        child: Text(label),
       ),
     );
   }
@@ -358,63 +382,84 @@ class _ChecklistItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final labelStyle =
+        textTheme.bodyMedium?.copyWith(
+          color: isDone ? AppColors.textSecondary : AppColors.textPrimary,
+          fontWeight: isDone ? FontWeight.w500 : FontWeight.w600,
+          height: 1.4,
+          decoration: isDone ? TextDecoration.lineThrough : null,
+          decorationColor: AppColors.textSecondary,
+        ) ??
+        TextStyle(
+          color: isDone ? AppColors.textSecondary : AppColors.textPrimary,
+          fontWeight: isDone ? FontWeight.w500 : FontWeight.w600,
+          height: 1.4,
+          decoration: isDone ? TextDecoration.lineThrough : null,
+        );
 
-    return Card(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
       clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onToggle,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: Checkbox(
-                  value: isDone,
-                  onChanged: (_) => onToggle(),
-                  activeColor: AppColors.safe,
-                  checkColor: AppColors.background,
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: isDone
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
-                          fontWeight: isDone
-                              ? FontWeight.w500
-                              : FontWeight.w600,
-                          height: 1.4,
-                          decoration: isDone ? TextDecoration.lineThrough : null,
-                          decorationColor: AppColors.textSecondary,
-                        ),
-                      ),
-                      if (topicTitle != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          topicTitle!,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.textSecondary.withValues(
-                              alpha: 0.85,
-                            ),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ],
+      decoration: BoxDecoration(
+        color: isDone
+            ? AppColors.safe.withValues(alpha: 0.12)
+            : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDone
+              ? AppColors.safe.withValues(alpha: 0.5)
+              : AppColors.border,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onToggle,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Checkbox(
+                    value: isDone,
+                    onChanged: (_) => onToggle(),
+                    activeColor: AppColors.safe,
+                    checkColor: AppColors.background,
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          style: labelStyle,
+                          child: Text(label),
+                        ),
+                        if (topicTitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            topicTitle!,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: AppColors.textSecondary.withValues(
+                                alpha: 0.85,
+                              ),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

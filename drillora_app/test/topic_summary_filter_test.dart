@@ -1,12 +1,21 @@
 import 'package:drillora_app/data/sample_topics.dart';
+import 'package:drillora_app/models/drill_topic.dart';
 import 'package:drillora_app/screens/topic_list_screen.dart';
 import 'package:drillora_app/state/app_state.dart';
 import 'package:drillora_app/theme/app_theme.dart';
+import 'package:drillora_app/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  Future<void> pumpTopicList(WidgetTester tester, AppState appState) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> pumpTopicList(
+    WidgetTester tester,
+    AppState appState, {
+    List<DrillTopic> topics = sampleTopics,
+  }) async {
     tester.view.physicalSize = const Size(1000, 2600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -15,7 +24,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.darkTheme,
-        home: TopicListScreen(appState: appState),
+        home: TopicListScreen(appState: appState, topics: topics),
       ),
     );
   }
@@ -124,7 +133,7 @@ void main() {
     expect(find.text('Completed (1)'), findsOneWidget);
   });
 
-  testWidgets('empty status filter shows the empty search state', (
+  testWidgets('empty status filter shows the friendly empty state', (
     WidgetTester tester,
   ) async {
     await pumpTopicList(tester, AppState());
@@ -132,9 +141,70 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('status-filter-Completed')));
     await tester.pump();
 
-    expect(find.text('No drills match your search'), findsOneWidget);
+    expect(find.text('No drills here yet'), findsOneWidget);
+    expect(find.text('No drills match your search'), findsNothing);
     expect(find.text('Earthquake'), findsNothing);
     expect(summaryValue(tester, 'total'), '6');
+  });
+
+  testWidgets('bookmarked filter explains how to save a drill when empty', (
+    WidgetTester tester,
+  ) async {
+    final appState = AppState();
+    await pumpTopicList(tester, appState);
+
+    await tester.tap(find.byKey(const ValueKey('status-filter-Bookmarked')));
+    await tester.pump();
+
+    expect(
+      find.text('No bookmarked drills yet — tap the star to save one'),
+      findsOneWidget,
+    );
+    expect(find.text('No drills here yet'), findsNothing);
+
+    appState.toggleBookmark(4);
+    await tester.pump();
+
+    expect(
+      find.text('No bookmarked drills yet — tap the star to save one'),
+      findsNothing,
+    );
+    expect(find.text('Cyclone'), findsOneWidget);
+  });
+
+  testWidgets('shows friendly empty state when no drills are available', (
+    WidgetTester tester,
+  ) async {
+    await pumpTopicList(tester, AppState(), topics: const []);
+
+    expect(find.text('No drills here yet'), findsOneWidget);
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh reloads persisted state', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      AppStorage.bookmarksKey: '[4]',
+    });
+    final appState = AppState();
+    await pumpTopicList(tester, appState);
+    expect(summaryValue(tester, 'bookmarked'), '0');
+
+    final refreshFinder = find.byType(RefreshIndicator);
+    expect(refreshFinder, findsOneWidget);
+    expect(
+      tester.widget<RefreshIndicator>(refreshFinder).onRefresh,
+      isNotNull,
+    );
+
+    await tester.drag(find.byType(ListView), const Offset(0, 900));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(appState.isBookmarked(4), isTrue);
+    expect(summaryValue(tester, 'bookmarked'), '1');
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
   });
 
   testWidgets('status filter combines with search and category filters', (

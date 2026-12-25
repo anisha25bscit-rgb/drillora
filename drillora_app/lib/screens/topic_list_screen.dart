@@ -6,6 +6,7 @@ import '../models/drill_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/progress.dart';
+import '../utils/storage.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/status_badge.dart';
 import 'topic_detail_screen.dart';
@@ -69,6 +70,41 @@ class _TopicListScreenState extends State<TopicListScreen> {
     setState(() {});
   }
 
+  Future<void> _handleRefresh() async {
+    try {
+      await AppStorage.loadInto(widget.appState);
+    } catch (_) {}
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+  }
+
+  Widget _emptyStateFor({
+    required bool hasQueryOrCategory,
+    required int bookmarkedCount,
+  }) {
+    if (_selectedFilter == _TopicFilter.bookmarked && bookmarkedCount == 0) {
+      return const _EmptyState(
+        icon: Icons.star_border_rounded,
+        title: 'No bookmarked drills yet — tap the star to save one',
+        subtitle: 'Tap the star on any drill to keep it handy here.',
+      );
+    }
+    if (hasQueryOrCategory) {
+      return const _EmptyState(
+        icon: Icons.search_off_rounded,
+        title: 'No drills match your search',
+        subtitle: 'Try a different keyword or category.',
+      );
+    }
+    return const _EmptyState(
+      icon: Icons.inbox_rounded,
+      title: 'No drills here yet',
+      subtitle: 'Try another filter or check back soon for new drills.',
+    );
+  }
+
   int _topicKeyFor(DrillTopic topic) {
     final sampleIndex = sampleTopics.indexWhere((item) => item.id == topic.id);
     if (sampleIndex >= 0) {
@@ -125,6 +161,8 @@ class _TopicListScreenState extends State<TopicListScreen> {
     final categories = _categories;
     final filteredTopics = _filteredTopics;
     final hasQuery = _searchController.text.isNotEmpty;
+    final hasQueryOrCategory =
+        _searchController.text.trim().isNotEmpty || _selectedCategory != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -265,60 +303,83 @@ class _TopicListScreenState extends State<TopicListScreen> {
                       ),
                       const SizedBox(height: 10),
                       Expanded(
-                        child: visibleTopics.isEmpty
-                            ? const _EmptySearchState()
-                            : ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  24,
-                                ),
-                                children: [
-                                  for (var sectionIndex = 0;
-                                      sectionIndex < sections.length;
-                                      sectionIndex++) ...[
-                                    if (sectionIndex > 0)
-                                      const SizedBox(height: 12),
-                                    _SectionHeader(
-                                      status: sections[sectionIndex].status,
-                                      count: sections[sectionIndex].topics.length,
-                                    ),
-                                    const SizedBox(height: 10),
-                                    for (final topic
-                                        in sections[sectionIndex].topics)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: _TopicCard(
-                                          topic: topic,
-                                          topicKey: _topicKeyFor(topic),
-                                          appState: widget.appState,
-                                          onTap: () {
-                                            final callback = widget.onTopicTap;
-                                            if (callback != null) {
-                                              callback(topic);
-                                              return;
-                                            }
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute<void>(
-                                                builder: (_) =>
-                                                    TopicDetailScreen(
-                                                      topic: topic,
-                                                      appState: widget.appState,
-                                                      topicKey: _topicKeyFor(
-                                                        topic,
-                                                      ),
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                        ),
+                        child: RefreshIndicator(
+                          onRefresh: _handleRefresh,
+                          color: AppColors.primaryLight,
+                          backgroundColor: AppColors.surface,
+                          child: visibleTopics.isEmpty
+                              ? CustomScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  slivers: [
+                                    SliverFillRemaining(
+                                      hasScrollBody: false,
+                                      child: _emptyStateFor(
+                                        hasQueryOrCategory: hasQueryOrCategory,
+                                        bookmarkedCount: bookmarkedCount,
                                       ),
+                                    ),
                                   ],
-                                ],
-                              ),
+                                )
+                              : ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    24,
+                                  ),
+                                  children: [
+                                    for (var sectionIndex = 0;
+                                        sectionIndex < sections.length;
+                                        sectionIndex++) ...[
+                                      if (sectionIndex > 0)
+                                        const SizedBox(height: 12),
+                                      _SectionHeader(
+                                        status: sections[sectionIndex].status,
+                                        count: sections[sectionIndex]
+                                            .topics
+                                            .length,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      for (final topic
+                                          in sections[sectionIndex].topics)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 12,
+                                          ),
+                                          child: _TopicCard(
+                                            topic: topic,
+                                            topicKey: _topicKeyFor(topic),
+                                            appState: widget.appState,
+                                            onTap: () {
+                                              final callback =
+                                                  widget.onTopicTap;
+                                              if (callback != null) {
+                                                callback(topic);
+                                                return;
+                                              }
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute<void>(
+                                                  builder: (_) =>
+                                                      TopicDetailScreen(
+                                                        topic: topic,
+                                                        appState:
+                                                            widget.appState,
+                                                        topicKey: _topicKeyFor(
+                                                          topic,
+                                                        ),
+                                                      ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  ],
+                                ),
+                        ),
                       ),
                     ],
                   );
@@ -553,8 +614,16 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-class _EmptySearchState extends StatelessWidget {
-  const _EmptySearchState();
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -573,15 +642,15 @@ class _EmptySearchState extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Icon(
-                Icons.search_off_rounded,
+              child: Icon(
+                icon,
                 size: 36,
                 color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              'No drills match your search',
+              title,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 color: AppColors.textPrimary,
@@ -590,7 +659,7 @@ class _EmptySearchState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Try a different keyword or category.',
+              subtitle,
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,

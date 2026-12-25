@@ -138,6 +138,40 @@ void main() {
     }
   });
 
+  testWidgets('completion changes animate tiles, status, and progress bar', (
+    WidgetTester tester,
+  ) async {
+    await useTallSurface(tester);
+    final appState = AppState();
+    await tester.pumpWidget(buildScreen(appState, perTopic: true));
+
+    expect(find.byType(AnimatedContainer), findsWidgets);
+    expect(find.byType(AnimatedDefaultTextStyle), findsWidgets);
+    expect(find.byType(TweenAnimationBuilder<double>), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.value, closeTo(0.2, 0.001));
+    expect(find.text('1/5 completed'), findsOneWidget);
+    expect(find.text('In Progress'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Mark all'));
+    await tester.pumpAndSettle();
+
+    final fullProgress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(fullProgress.value, closeTo(1.0, 0.001));
+    expect(find.text('5/5 completed'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+  });
+
   testWidgets('per-topic mode shows only that topic phase and marks all five', (
     WidgetTester tester,
   ) async {
